@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BannerHutRiController;
 use App\Http\Controllers\Api\BerandaController;
 use App\Http\Controllers\Api\LombaController;
 use App\Http\Controllers\Api\PendaftaranController;
@@ -171,6 +172,15 @@ Route::middleware([
     Route::post('/logo-hut-ri/{id}', [LogoHutRiController::class, 'update'])->whereNumber('id');
     Route::delete('/logo-hut-ri/{id}', [LogoHutRiController::class, 'destroy'])->whereNumber('id');
     Route::patch('/logo-hut-ri/{id}/aktif', [LogoHutRiController::class, 'activate'])->whereNumber('id');
+
+    // Pengaturan Banner HUT RI (Khusus Admin)
+    Route::get('/banner-hut-ri', [BannerHutRiController::class, 'index']);
+    Route::post('/banner-hut-ri', [BannerHutRiController::class, 'store']);
+    Route::get('/banner-hut-ri/{id}', [BannerHutRiController::class, 'show'])->whereNumber('id');
+    Route::put('/banner-hut-ri/{id}', [BannerHutRiController::class, 'update'])->whereNumber('id');
+    Route::post('/banner-hut-ri/{id}', [BannerHutRiController::class, 'update'])->whereNumber('id');
+    Route::delete('/banner-hut-ri/{id}', [BannerHutRiController::class, 'destroy'])->whereNumber('id');
+    Route::patch('/banner-hut-ri/{id}/aktif', [BannerHutRiController::class, 'activate'])->whereNumber('id');
 
 });
 
@@ -490,6 +500,7 @@ Route::get('/lomba/{id}', [LombaController::class, 'show'])->whereNumber('id');
 Route::get('/jadwal', [UmumController::class, 'jadwal']);
 Route::get('/pengumuman', [UmumController::class, 'pengumuman']);
 Route::get('/logo-hut-ri/aktif', [LogoHutRiController::class, 'active']);
+Route::get('/banner-hut-ri/aktif', [BannerHutRiController::class, 'active']);
 
 // PT-04: Dokumentasi. Semua role dapat membaca; Admin dan Panitia dapat mengelola.
 Route::middleware(['auth:sanctum', 'role:Admin,Panitia,Warga'])->group(function () {

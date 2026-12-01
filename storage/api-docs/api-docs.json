@@ -316,6 +316,522 @@
                 ]
             }
         },
+        "/api/banner-hut-ri/aktif": {
+            "get": {
+                "tags": [
+                    "Role Umum"
+                ],
+                "summary": "Melihat banner HUT RI yang sedang aktif (Publik)",
+                "description": "Mengambil satu banner HUT RI yang berstatus Aktif untuk ditampilkan pada halaman Beranda. Dapat diakses publik tanpa login.",
+                "operationId": "getBannerHutRiAktif",
+                "responses": {
+                    "200": {
+                        "description": "Banner HUT RI aktif berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Banner HUT RI aktif berhasil diambil."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/banner-hut-ri": {
+            "get": {
+                "tags": [
+                    "Admin - Banner HUT RI"
+                ],
+                "summary": "Menampilkan daftar banner HUT RI",
+                "description": "Mengambil seluruh data banner HUT RI, diurutkan dari tahun terbaru. Hanya dapat diakses oleh Admin.",
+                "operationId": "getDaftarBannerHutRi",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Cari berdasarkan judul, deskripsi, atau tahun",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "81"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter berdasarkan status banner",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Aktif",
+                                "Nonaktif"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "id_periode",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID periode",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar banner HUT RI berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar banner HUT RI berhasil diambil."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Akses ditolak (Hanya Admin)"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin - Banner HUT RI"
+                ],
+                "summary": "Menambahkan banner HUT RI baru",
+                "description": "Admin menambahkan banner HUT RI. Dapat mengunggah file gambar ke Cloudinary folder pad/banner-hut-ri dan/atau menautkan id_logo dari Logo HUT RI serta id_periode terkait.",
+                "operationId": "storeBannerHutRi",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "judul",
+                                    "tanggal_pelaksanaan"
+                                ],
+                                "properties": {
+                                    "id_periode": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "id_logo": {
+                                        "description": "Opsional: tautkan ke Logo HUT RI yang sudah ada",
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "tahun": {
+                                        "description": "Wajib jika id_periode tidak diisi; otomatis mengikuti tahun periode jika id_periode diisi",
+                                        "type": "integer",
+                                        "example": 2026
+                                    },
+                                    "judul": {
+                                        "type": "string",
+                                        "maxLength": 150,
+                                        "example": "Semarak HUT RI ke-81"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string",
+                                        "example": "Nusantara Baru, Indonesia Maju",
+                                        "nullable": true
+                                    },
+                                    "tanggal_pelaksanaan": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-08-17"
+                                    },
+                                    "gambar": {
+                                        "description": "Opsional: file gambar banner (JPEG, JPG, PNG, WebP), maks 5 MB",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Aktif",
+                                            "Nonaktif"
+                                        ],
+                                        "example": "Nonaktif"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Banner HUT RI berhasil ditambahkan"
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Akses ditolak (Hanya Admin)"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "500": {
+                        "description": "Gagal mengunggah gambar ke Cloudinary"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/banner-hut-ri/{id}": {
+            "get": {
+                "tags": [
+                    "Admin - Banner HUT RI"
+                ],
+                "summary": "Menampilkan detail banner HUT RI",
+                "description": "Menampilkan detail satu banner HUT RI.",
+                "operationId": "showBannerHutRi",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detail banner HUT RI berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Akses ditolak (Hanya Admin)"
+                    },
+                    "404": {
+                        "description": "Banner HUT RI tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin - Banner HUT RI"
+                ],
+                "summary": "Mengubah konten banner HUT RI (PUT)",
+                "description": "Admin dapat mengubah judul, deskripsi, tanggal_pelaksanaan, tahun, id_periode, id_logo, status, maupun gambar banner.",
+                "operationId": "updateBannerHutRi",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "id_periode": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "id_logo": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "tahun": {
+                                        "type": "integer",
+                                        "example": 2026
+                                    },
+                                    "judul": {
+                                        "type": "string",
+                                        "maxLength": 150,
+                                        "example": "Semarak HUT RI ke-81"
+                                    },
+                                    "deskripsi": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "tanggal_pelaksanaan": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-08-17"
+                                    },
+                                    "gambar": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Aktif",
+                                            "Nonaktif"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Banner HUT RI berhasil diperbarui"
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Akses ditolak (Hanya Admin)"
+                    },
+                    "404": {
+                        "description": "Banner HUT RI tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "500": {
+                        "description": "Gagal mengunggah gambar ke Cloudinary"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin - Banner HUT RI"
+                ],
+                "summary": "Mengubah konten dan upload gambar banner HUT RI (POST multipart/form-data)",
+                "description": "Alternatif POST multipart/form-data untuk memperbarui data dan mengunggah file gambar banner agar kompatibel dengan parsing file PHP.",
+                "operationId": "updateBannerHutRiPost",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "id_periode": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "id_logo": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "tahun": {
+                                        "type": "integer",
+                                        "example": 2026
+                                    },
+                                    "judul": {
+                                        "type": "string",
+                                        "maxLength": 150
+                                    },
+                                    "deskripsi": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "tanggal_pelaksanaan": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-08-17"
+                                    },
+                                    "gambar": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Aktif",
+                                            "Nonaktif"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Banner HUT RI berhasil diperbarui"
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Akses ditolak (Hanya Admin)"
+                    },
+                    "404": {
+                        "description": "Banner HUT RI tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "500": {
+                        "description": "Gagal mengunggah gambar ke Cloudinary"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin - Banner HUT RI"
+                ],
+                "summary": "Menghapus banner HUT RI",
+                "description": "Menghapus banner HUT RI yang berstatus Nonaktif. Banner yang sedang Aktif tidak dapat dihapus sebelum banner lain diaktifkan.",
+                "operationId": "destroyBannerHutRi",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Banner HUT RI berhasil dihapus"
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Akses ditolak (Hanya Admin)"
+                    },
+                    "404": {
+                        "description": "Banner HUT RI tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Banner yang sedang aktif tidak dapat dihapus"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/banner-hut-ri/{id}/aktif": {
+            "patch": {
+                "tags": [
+                    "Admin - Banner HUT RI"
+                ],
+                "summary": "Mengaktifkan banner HUT RI",
+                "description": "Mengubah status banner terpilih menjadi Aktif dan otomatis menonaktifkan banner aktif sebelumnya.",
+                "operationId": "activateBannerHutRi",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 2
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Banner HUT RI berhasil diaktifkan"
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Akses ditolak (Hanya Admin)"
+                    },
+                    "404": {
+                        "description": "Banner HUT RI tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/beranda": {
             "get": {
                 "tags": [
@@ -7482,6 +7998,10 @@
         {
             "name": "Role Umum",
             "description": "Role Umum"
+        },
+        {
+            "name": "Admin - Banner HUT RI",
+            "description": "Admin - Banner HUT RI"
         },
         {
             "name": "Dashboard",

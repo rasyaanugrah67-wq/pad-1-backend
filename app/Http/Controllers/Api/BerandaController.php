@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\BannerHutRi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -120,11 +121,13 @@ class BerandaController extends Controller
             'tanggal' => 'required|date_format:Y-m-d',
         ]);
 
-        // 2. Ambil periode kegiatan aktif
+        // 2. Ambil periode kegiatan aktif & banner aktif
         $periode = DB::table('periode')
             ->where('status', 'Aktif')
             ->orderByDesc('tahun')
             ->first();
+
+        $activeBanner = BannerHutRi::aktif();
 
         // 3. Ambil jadwal lomba sesuai tanggal
         $jadwal = DB::table('jadwal_lomba as j')
@@ -216,13 +219,22 @@ class BerandaController extends Controller
             'success' => true,
             'message' => 'Data beranda warga berhasil diambil',
             'data' => [
-                'banner' => $periode ? [
+                'banner' => $activeBanner ? [
+                    'id_banner' => $activeBanner->id_banner,
+                    'id_periode' => $activeBanner->id_periode ?? $periode?->id_periode,
+                    'judul' => $activeBanner->judul,
+                    'tahun' => $activeBanner->tahun,
+                    'deskripsi' => $activeBanner->deskripsi,
+                    'tanggal_pelaksanaan' => $activeBanner->tanggal_pelaksanaan?->toDateString(),
+                    'logo' => $activeBanner->gambar_url ?? $periode?->logo,
+                    'gambar' => $activeBanner->gambar_url,
+                ] : ($periode ? [
                     'id_periode' => $periode->id_periode,
                     'judul' => $periode->nama_kegiatan,
                     'tahun' => $periode->tahun,
                     'deskripsi' => $periode->deskripsi,
                     'logo' => $periode->logo,
-                ] : null,
+                ] : null),
 
                 'tanggal_filter' => $tanggal,
 
