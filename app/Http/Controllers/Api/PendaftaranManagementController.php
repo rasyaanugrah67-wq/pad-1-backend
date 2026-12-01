@@ -7,6 +7,7 @@ use App\Models\AnggotaPendaftaran;
 use App\Models\Lomba;
 use App\Models\Pendaftaran;
 use App\Models\TimLomba;
+use App\Support\PendaftaranFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -85,7 +86,11 @@ class PendaftaranManagementController extends Controller
         'lomba.kategori',
         'lomba.jadwal',
         'anggota',
-        'tim.pendaftaran.warga',
+        'tim.pendaftaran' => function ($q) {
+            $q->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+                ->orderBy('id_pendaftaran')
+                ->with('warga:id_warga,nama,no_hp');
+        },
     ]);
 
     // Filter berdasarkan status
@@ -98,7 +103,7 @@ class PendaftaranManagementController extends Controller
         $query->where('id_lomba', $request->id_lomba);
     }
 
-    // Search nama warga, lomba, tim, anggota, dan status
+    // Search nama warga, lomba, tim (legacy & otomatis), anggota (legacy & otomatis), dan status
     if ($request->filled('search')) {
         $search = trim($request->search);
 
@@ -114,15 +119,26 @@ class PendaftaranManagementController extends Controller
                 $lomba->where('nama_lomba', 'like', "%{$search}%");
             })
 
-            // Nama tim
+            // Nama tim legacy
             ->orWhere('nama_tim', 'like', "%{$search}%")
 
             // Status pendaftaran
             ->orWhere('status', 'like', "%{$search}%")
 
-            // Nama anggota tim
+            // Nama anggota tim legacy
             ->orWhereHas('anggota', function ($anggota) use ($search) {
                 $anggota->where('nama', 'like', "%{$search}%");
+            })
+
+            // Nama tim otomatis dan anggota tim otomatis (aktif)
+            ->orWhereHas('tim', function ($tim) use ($search) {
+                $tim->where('nama_tim', 'like', "%{$search}%")
+                    ->orWhereHas('pendaftaran', function ($memberReg) use ($search) {
+                        $memberReg->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+                            ->whereHas('warga', function ($memberWarga) use ($search) {
+                                $memberWarga->where('nama', 'like', "%{$search}%");
+                            });
+                    });
             });
         });
     }
@@ -131,6 +147,10 @@ class PendaftaranManagementController extends Controller
         ->orderByDesc('tanggal_daftar')
         ->orderByDesc('id_pendaftaran')
         ->paginate(20);
+
+    $pendaftaran->through(
+        fn (Pendaftaran $item) => PendaftaranFormatter::format($item, false)
+    );
 
     return response()->json([
         'success' => true,
@@ -170,7 +190,11 @@ class PendaftaranManagementController extends Controller
             'lomba.kategori',
             'lomba.jadwal',
             'anggota',
-            'tim.pendaftaran.warga',
+            'tim.pendaftaran' => function ($q) {
+                $q->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+                    ->orderBy('id_pendaftaran')
+                    ->with('warga:id_warga,nama,no_hp');
+            },
         ])->where('id_pendaftaran', $id)->first();
 
         if (!$pendaftaran) {
@@ -183,7 +207,7 @@ class PendaftaranManagementController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Detail pendaftaran berhasil diambil.',
-            'data' => $pendaftaran,
+            'data' => PendaftaranFormatter::format($pendaftaran, false),
         ]);
     }
 
@@ -280,13 +304,20 @@ class PendaftaranManagementController extends Controller
 
         return [
             'error' => false,
-            'data' => $pendaftaran->load([
-                'warga',
-                'lomba.kategori',
-                'lomba.jadwal',
-                'anggota',
-                'tim.pendaftaran.warga',
-            ]),
+            'data' => PendaftaranFormatter::format(
+                $pendaftaran->load([
+                    'warga',
+                    'lomba.kategori',
+                    'lomba.jadwal',
+                    'anggota',
+                    'tim.pendaftaran' => function ($q) {
+                        $q->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+                            ->orderBy('id_pendaftaran')
+                            ->with('warga:id_warga,nama,no_hp');
+                    },
+                ]),
+                false
+            ),
         ];
     });
 
@@ -363,8 +394,11 @@ class PendaftaranManagementController extends Controller
     $query = Pendaftaran::with([
         'warga',
         'anggota',
-        'tim.pendaftaran.warga',
-        'tim.pendaftaran.anggota',
+        'tim.pendaftaran' => function ($q) {
+            $q->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+                ->orderBy('id_pendaftaran')
+                ->with(['warga:id_warga,nama,no_hp', 'anggota']);
+        },
     ])->where('id_lomba', $id);
 
     if ($request->filled('status')) {
@@ -375,6 +409,14 @@ class PendaftaranManagementController extends Controller
         ->orderByDesc('tanggal_daftar')
         ->orderByDesc('id_pendaftaran')
         ->paginate(20);
+
+    $pendaftaran->through(function (Pendaftaran $item) use ($lomba) {
+        $item->setRelation('lomba', $lomba);
+        $formatted = PendaftaranFormatter::format($item, false);
+        unset($formatted['lomba']);
+
+        return $formatted;
+    });
 
     return response()->json([
         'success' => true,

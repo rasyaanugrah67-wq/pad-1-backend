@@ -282,10 +282,15 @@ Route::middleware([
 
     // PB-05: Iuran Pribadi
 
-    // PENTING: Route statis /iuran/aktif harus sebelum /iuran/{id_iuran}
+    // PENTING: Route statis /iuran/aktif dan /iuran/histori harus sebelum /iuran/{id_iuran}
     Route::get('/iuran/aktif', [
         IuranController::class,
         'iuranAktifWarga',
+    ]);
+
+    Route::get('/iuran/histori', [
+        IuranController::class,
+        'historiWarga',
     ]);
 
     Route::get('/iuran', [
@@ -409,6 +414,11 @@ Route::delete('/pertandingan/manage/{id_pertandingan}', [
     Route::get('/manajemen/iuran', [
         IuranController::class,
         'daftarIuranManajemen'
+    ]);
+
+    Route::get('/manajemen/iuran/histori', [
+        IuranController::class,
+        'historiManajemen'
     ]);
 
     Route::patch('/manajemen/pembayaran/{id_pembayaran}/verifikasi', [

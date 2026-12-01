@@ -28,6 +28,17 @@ class Periode extends Model
         'tanggal_selesai' => 'date',
     ];
 
+    /**
+     * Mengambil satu periode aktif terbaru secara otomatis tanpa hardcode tahun.
+     */
+    public static function aktif(): ?self
+    {
+        return static::where('status', 'Aktif')
+            ->orderByDesc('tahun')
+            ->orderByDesc('id_periode')
+            ->first();
+    }
+
     public function lomba(): HasMany
     {
         return $this->hasMany(Lomba::class, 'id_periode', 'id_periode');

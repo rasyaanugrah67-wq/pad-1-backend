@@ -8,6 +8,7 @@ use App\Models\AnggotaPendaftaran;
 use App\Models\Lomba;
 use App\Models\Notifikasi;
 use App\Models\Pendaftaran;
+use App\Support\PendaftaranFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,7 @@ class PendaftaranController extends Controller
         }
 
         $pendaftaran = Pendaftaran::with([
+            'warga:id_warga,nama',
             'lomba' => function ($query) {
                 $query->with([
                     'kategori',
@@ -62,13 +64,19 @@ class PendaftaranController extends Controller
                     },
                 ]);
             },
-            'anggota',
-            'tim.pendaftaran.warga',
+            'anggota:id_anggota,id_pendaftaran,nama',
+            'tim.pendaftaran' => function ($q) {
+                $q->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+                    ->orderBy('id_pendaftaran')
+                    ->with('warga:id_warga,nama');
+            },
         ])
             ->where('id_warga', $idWarga)
             ->orderByDesc('tanggal_daftar')
             ->orderByDesc('id_pendaftaran')
-            ->get();
+            ->get()
+            ->map(fn (Pendaftaran $item) => PendaftaranFormatter::format($item, true))
+            ->values();
 
         return response()->json([
             'success' => true,
@@ -411,10 +419,15 @@ class PendaftaranController extends Controller
             $pendaftaran = $hasil['pendaftaran'];
 
             $pendaftaran->load([
+                'warga:id_warga,nama',
                 'lomba.kategori',
                 'lomba.jadwal',
-                'anggota',
-                'tim.pendaftaran.warga',
+                'anggota:id_anggota,id_pendaftaran,nama',
+                'tim.pendaftaran' => function ($q) {
+                    $q->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+                        ->orderBy('id_pendaftaran')
+                        ->with('warga:id_warga,nama');
+                },
             ]);
 
             return response()->json([
@@ -422,7 +435,7 @@ class PendaftaranController extends Controller
                 'message' => $hasil['is_beregu']
                     ? 'Pendaftaran berhasil. Sistem akan membentuk tim secara otomatis ketika jumlah peserta mencukupi.'
                     : 'Pendaftaran lomba berhasil diajukan.',
-                'data' => $pendaftaran,
+                'data' => PendaftaranFormatter::format($pendaftaran, true),
                 'kuota' => $hasil['kuota'],
             ], 201);
 
@@ -471,10 +484,15 @@ class PendaftaranController extends Controller
         }
 
         $pendaftaran = Pendaftaran::with([
+            'warga:id_warga,nama',
             'lomba.kategori',
             'lomba.jadwal',
-            'anggota',
-            'tim.pendaftaran.warga',
+            'anggota:id_anggota,id_pendaftaran,nama',
+            'tim.pendaftaran' => function ($q) {
+                $q->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+                    ->orderBy('id_pendaftaran')
+                    ->with('warga:id_warga,nama');
+            },
         ])
             ->where('id_pendaftaran', $id)
             ->where('id_warga', $idWarga)
@@ -490,7 +508,7 @@ class PendaftaranController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Detail pendaftaran berhasil diambil.',
-            'data' => $pendaftaran,
+            'data' => PendaftaranFormatter::format($pendaftaran, true),
         ]);
     }
 

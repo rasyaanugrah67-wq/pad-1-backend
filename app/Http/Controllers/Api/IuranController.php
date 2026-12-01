@@ -21,6 +21,15 @@ use Throwable;
 
 class IuranController extends Controller
 {
+    private const SORT_OPTIONS = [
+        'terbaru',
+        'terlama',
+        'nominal_tertinggi',
+        'nominal_terendah',
+        'jatuh_tempo_terdekat',
+        'status_pembayaran',
+    ];
+
     public function __construct(
         private readonly PaymentConfirmationWhatsAppService $paymentConfirmationWhatsApp
     ) {
@@ -32,7 +41,7 @@ class IuranController extends Controller
      *     path="/api/warga/iuran",
      *     operationId="getDaftarIuranWarga",
      *     tags={"Warga - Iuran"},
-     *     summary="Melihat daftar iuran warga",
+     *     summary="Melihat daftar iuran warga pada periode aktif",
      *     security={{"sanctum":{}}},
      *     @OA\Parameter(
      *         name="status",
@@ -43,6 +52,17 @@ class IuranController extends Controller
      *             type="string",
      *             enum={"Semua", "Belum Bayar", "Sudah Bayar"},
      *             example="Semua"
+     *         )
+     *     ),
+     *     @OA\Parameter(
+     *         name="sort",
+     *         in="query",
+     *         required=false,
+     *         description="Pengurutan daftar iuran",
+     *         @OA\Schema(
+     *             type="string",
+     *             enum={"terbaru", "terlama", "nominal_tertinggi", "nominal_terendah", "jatuh_tempo_terdekat", "status_pembayaran"},
+     *             example="jatuh_tempo_terdekat"
      *         )
      *     ),
      *     @OA\Response(
@@ -76,16 +96,34 @@ class IuranController extends Controller
                 'nullable',
                 Rule::in(['Semua', 'Belum Bayar', 'Sudah Bayar']),
             ],
+            'sort' => [
+                'nullable',
+                Rule::in(self::SORT_OPTIONS),
+            ],
         ]);
+
+        $periodeAktif = Periode::aktif();
+
+        if (!$periodeAktif) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Belum ada periode kegiatan aktif.',
+                'periode_aktif' => null,
+                'data' => [],
+            ]);
+        }
 
         $status = $validated['status'] ?? 'Semua';
 
         $query = Iuran::with([
             'periode',
+            'tagihan:id_tagihan,nama_tagihan',
             'pembayaran' => function ($q) {
                 $q->orderByDesc('created_at');
             },
-        ])->where('id_warga', $idWarga);
+        ])
+            ->where('id_warga', $idWarga)
+            ->where('id_periode', $periodeAktif->id_periode);
 
         if ($status === 'Belum Bayar') {
             $query->where('status', 'Belum Bayar');
@@ -93,14 +131,22 @@ class IuranController extends Controller
             $query->where('status', 'Sudah Bayar');
         }
 
-        $iuran = $query
-            ->orderBy('jatuh_tempo')
-            ->orderByDesc('id_iuran')
-            ->get();
+        $this->applyIuranSorting(
+            $query,
+            $validated['sort'] ?? null,
+            'jatuh_tempo_terdekat'
+        );
+
+        $iuran = $query->get();
 
         return response()->json([
             'success' => true,
             'message' => 'Daftar tagihan iuran berhasil diambil.',
+            'periode_aktif' => [
+                'id_periode' => $periodeAktif->id_periode,
+                'tahun' => $periodeAktif->tahun,
+                'nama_kegiatan' => $periodeAktif->nama_kegiatan,
+            ],
             'data' => $iuran,
         ]);
     }
@@ -706,6 +752,31 @@ class IuranController extends Controller
      *         @OA\Schema(type="string", example="Budi")
      *     ),
      *     @OA\Parameter(
+     *         name="id_periode",
+     *         in="query",
+     *         required=false,
+     *         description="Filter berdasarkan ID Periode (default: periode aktif)",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Parameter(
+     *         name="semua_periode",
+     *         in="query",
+     *         required=false,
+     *         description="Tampilkan semua periode jika bernilai 1/true (diabaikan jika id_periode diisi)",
+     *         @OA\Schema(type="boolean", example=false)
+     *     ),
+     *     @OA\Parameter(
+     *         name="sort",
+     *         in="query",
+     *         required=false,
+     *         description="Pengurutan daftar iuran",
+     *         @OA\Schema(
+     *             type="string",
+     *             enum={"terbaru", "terlama", "nominal_tertinggi", "nominal_terendah", "jatuh_tempo_terdekat", "status_pembayaran"},
+     *             example="terbaru"
+     *         )
+     *     ),
+     *     @OA\Parameter(
      *         name="per_page",
      *         in="query",
      *         required=false,
@@ -733,21 +804,44 @@ public function daftarIuranManajemen(Request $request): JsonResponse
             'nullable',
             Rule::in(['Semua', 'Menunggu', 'Lunas', 'Belum Lunas']),
         ],
+        'id_periode' => ['nullable', 'integer', 'exists:periode,id_periode'],
+        'semua_periode' => ['nullable', 'boolean'],
+        'sort' => [
+            'nullable',
+            Rule::in(self::SORT_OPTIONS),
+        ],
         'search' => ['nullable', 'string', 'max:100'],
         'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
     ]);
 
     $status = $validated['status'] ?? 'Semua';
+    $idPeriode = $validated['id_periode'] ?? null;
+    $semuaPeriode = filter_var($validated['semua_periode'] ?? false, FILTER_VALIDATE_BOOLEAN);
     $search = $validated['search'] ?? null;
     $perPage = $validated['per_page'] ?? 10;
 
     $query = Iuran::with([
         'warga',
+        'periode:id_periode,tahun,nama_kegiatan,status',
+        'tagihan:id_tagihan,nama_tagihan',
         'pembayaran' => function ($query) {
             $query->orderByDesc('tanggal_bayar')
                   ->orderByDesc('id_pembayaran');
         },
     ]);
+
+    // Filter periode: eksplisit id_periode, semua_periode, atau default periode aktif.
+    if ($idPeriode !== null) {
+        $query->where('id_periode', $idPeriode);
+    } elseif (!$semuaPeriode) {
+        $periodeAktif = Periode::aktif();
+
+        if ($periodeAktif) {
+            $query->where('id_periode', $periodeAktif->id_periode);
+        } else {
+            $query->whereRaw('1 = 0');
+        }
+    }
 
     // Filter berdasarkan status sebelum pagination.
     if ($status === 'Menunggu') {
@@ -774,11 +868,17 @@ public function daftarIuranManajemen(Request $request): JsonResponse
         });
     }
 
-    // Pagination dilakukan setelah seluruh filter diterapkan.
-    $data = $query->orderByDesc('id_iuran')
-        ->paginate($perPage);
+    // Pertahankan urutan default lama jika parameter sort tidak dikirim.
+    if (!empty($validated['sort'])) {
+        $this->applyIuranSorting($query, $validated['sort'], 'terbaru');
+    } else {
+        $query->orderByDesc('iuran.id_iuran');
+    }
 
-    // Rapikan format data untuk frontend.
+    // Pagination dilakukan setelah seluruh filter diterapkan.
+    $data = $query->paginate($perPage);
+
+    // Rapikan format data untuk frontend (pertahankan seluruh field lama).
     $data->through(function ($iuran) {
         $pembayaran = $iuran->pembayaran->first();
 
@@ -795,6 +895,15 @@ public function daftarIuranManajemen(Request $request): JsonResponse
 
         return [
             'id_iuran' => $iuran->id_iuran,
+            'id_periode' => $iuran->id_periode,
+            'periode' => $iuran->periode ? [
+                'id_periode' => $iuran->periode->id_periode,
+                'tahun' => $iuran->periode->tahun,
+                'nama_kegiatan' => $iuran->periode->nama_kegiatan,
+                'status' => $iuran->periode->status,
+            ] : null,
+            'nama_iuran' => $iuran->nama_iuran,
+            'jatuh_tempo' => $iuran->jatuh_tempo,
             'id_pembayaran' => $pembayaran?->id_pembayaran,
             'nama_kepala_keluarga' => $iuran->warga?->nama,
             'nominal' => $iuran->nominal,
@@ -903,8 +1012,19 @@ public function daftarIuranManajemen(Request $request): JsonResponse
             ], 403);
         }
 
+        $periodeAktif = Periode::aktif();
+
+        if (!$periodeAktif) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Belum ada periode kegiatan aktif.',
+                'data'    => [],
+            ]);
+        }
+
         $iuranList = Iuran::with(['warga:id_warga,nama', 'tagihan', 'periode'])
             ->where('id_warga', $idWarga)
+            ->where('id_periode', $periodeAktif->id_periode)
             ->where('is_aktif', true)
             ->where('status', 'Belum Bayar')
             ->orderBy('jatuh_tempo')
@@ -1067,6 +1187,428 @@ public function daftarIuranManajemen(Request $request): JsonResponse
                 'tanggal_verifikasi' => $pembayaran->tanggal_verifikasi,
             ],
         ]);
+    }
+
+    /**
+     * Mengambil histori gabungan tagihan iuran dan pembayaran milik warga lintas seluruh periode.
+     *
+     * @OA\Get(
+     *     path="/api/warga/iuran/histori",
+     *     operationId="getHistoriIuranWarga",
+     *     tags={"Warga - Iuran"},
+     *     summary="Histori gabungan iuran dan pembayaran warga lintas periode",
+     *     description="Menampilkan seluruh tagihan iuran milik warga dari semua periode (aktif maupun selesai), termasuk tagihan nonaktif, pembayaran diterima, dan pembayaran ditolak.",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id_periode",
+     *         in="query",
+     *         required=false,
+     *         description="Filter berdasarkan ID Periode",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Parameter(
+     *         name="tahun",
+     *         in="query",
+     *         required=false,
+     *         description="Filter berdasarkan tahun periode",
+     *         @OA\Schema(type="integer", example=2025)
+     *     ),
+     *     @OA\Parameter(
+     *         name="status",
+     *         in="query",
+     *         required=false,
+     *         description="Filter status histori iuran",
+     *         @OA\Schema(
+     *             type="string",
+     *             enum={"Semua", "Lunas", "Menunggu Konfirmasi", "Ditolak", "Belum Bayar", "Dinonaktifkan"},
+     *             example="Semua"
+     *         )
+     *     ),
+     *     @OA\Parameter(
+     *         name="sort",
+     *         in="query",
+     *         required=false,
+     *         description="Pengurutan histori iuran",
+     *         @OA\Schema(
+     *             type="string",
+     *             enum={"terbaru", "terlama", "nominal_tertinggi", "nominal_terendah", "jatuh_tempo_terdekat", "status_pembayaran"},
+     *             example="terbaru"
+     *         )
+     *     ),
+     *     @OA\Parameter(
+     *         name="per_page",
+     *         in="query",
+     *         required=false,
+     *         description="Jumlah data per halaman (1-50)",
+     *         @OA\Schema(type="integer", minimum=1, maximum=50, example=15)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Histori iuran dan pembayaran berhasil diambil",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Belum login"),
+     *     @OA\Response(response=403, description="Akun tidak terhubung dengan warga"),
+     *     @OA\Response(response=422, description="Parameter tidak valid")
+     * )
+     */
+    public function historiWarga(Request $request): JsonResponse
+    {
+        $idWarga = $request->user()->id_warga;
+
+        if (!$idWarga) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun tidak terhubung dengan data warga.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'id_periode' => ['nullable', 'integer', 'exists:periode,id_periode'],
+            'tahun' => ['nullable', 'integer', 'between:1900,2200'],
+            'status' => [
+                'nullable',
+                Rule::in(['Semua', 'Lunas', 'Menunggu Konfirmasi', 'Ditolak', 'Belum Bayar', 'Dinonaktifkan']),
+            ],
+            'sort' => ['nullable', Rule::in(self::SORT_OPTIONS)],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $perPage = $validated['per_page'] ?? 15;
+
+        $query = Iuran::with([
+            'periode:id_periode,tahun,nama_kegiatan,status',
+            'tagihan:id_tagihan,nama_tagihan',
+            'pembayaran' => function ($q) {
+                $q->with('verifikator:id_akun,username')
+                    ->orderByDesc('tanggal_bayar')
+                    ->orderByDesc('id_pembayaran');
+            },
+        ])->where('id_warga', $idWarga);
+
+        if (!empty($validated['id_periode'])) {
+            $query->where('id_periode', $validated['id_periode']);
+        }
+
+        if (!empty($validated['tahun'])) {
+            $tahun = $validated['tahun'];
+            $query->whereHas('periode', function ($q) use ($tahun) {
+                $q->where('tahun', $tahun);
+            });
+        }
+
+        $this->applyHistoriStatusFilter($query, $validated['status'] ?? 'Semua');
+        $this->applyIuranSorting($query, $validated['sort'] ?? null, 'terbaru');
+
+        $data = $query->paginate($perPage);
+        $data->through(fn (Iuran $iuran) => $this->formatHistoriItem($iuran, false));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Histori iuran dan pembayaran berhasil diambil.',
+            'data' => $data,
+        ]);
+    }
+
+    /**
+     * Mengambil histori gabungan tagihan iuran dan pembayaran seluruh warga untuk Admin/Panitia.
+     *
+     * @OA\Get(
+     *     path="/api/manajemen/iuran/histori",
+     *     operationId="getHistoriIuranManajemen",
+     *     tags={"Manajemen - Iuran"},
+     *     summary="Histori gabungan iuran dan pembayaran seluruh warga lintas periode",
+     *     description="Menampilkan seluruh tagihan iuran dan riwayat pembayaran seluruh warga dari semua periode (aktif maupun selesai), termasuk tagihan nonaktif, pembayaran diterima, dan pembayaran ditolak.",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id_periode",
+     *         in="query",
+     *         required=false,
+     *         description="Filter berdasarkan ID Periode",
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Parameter(
+     *         name="tahun",
+     *         in="query",
+     *         required=false,
+     *         description="Filter berdasarkan tahun periode",
+     *         @OA\Schema(type="integer", example=2025)
+     *     ),
+     *     @OA\Parameter(
+     *         name="id_warga",
+     *         in="query",
+     *         required=false,
+     *         description="Filter berdasarkan ID Warga",
+     *         @OA\Schema(type="integer", example=5)
+     *     ),
+     *     @OA\Parameter(
+     *         name="status",
+     *         in="query",
+     *         required=false,
+     *         description="Filter status histori iuran",
+     *         @OA\Schema(
+     *             type="string",
+     *             enum={"Semua", "Lunas", "Menunggu Konfirmasi", "Ditolak", "Belum Bayar", "Dinonaktifkan"},
+     *             example="Semua"
+     *         )
+     *     ),
+     *     @OA\Parameter(
+     *         name="search",
+     *         in="query",
+     *         required=false,
+     *         description="Pencarian nama kepala keluarga atau nama tagihan",
+     *         @OA\Schema(type="string", example="Budi")
+     *     ),
+     *     @OA\Parameter(
+     *         name="sort",
+     *         in="query",
+     *         required=false,
+     *         description="Pengurutan histori iuran",
+     *         @OA\Schema(
+     *             type="string",
+     *             enum={"terbaru", "terlama", "nominal_tertinggi", "nominal_terendah", "jatuh_tempo_terdekat", "status_pembayaran"},
+     *             example="terbaru"
+     *         )
+     *     ),
+     *     @OA\Parameter(
+     *         name="per_page",
+     *         in="query",
+     *         required=false,
+     *         description="Jumlah data per halaman (1-50)",
+     *         @OA\Schema(type="integer", minimum=1, maximum=50, example=15)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Histori manajemen iuran berhasil diambil",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=401, description="Belum login"),
+     *     @OA\Response(response=403, description="Tidak memiliki hak akses"),
+     *     @OA\Response(response=422, description="Parameter tidak valid")
+     * )
+     */
+    public function historiManajemen(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'id_periode' => ['nullable', 'integer', 'exists:periode,id_periode'],
+            'tahun' => ['nullable', 'integer', 'between:1900,2200'],
+            'id_warga' => ['nullable', 'integer', 'exists:warga,id_warga'],
+            'status' => [
+                'nullable',
+                Rule::in(['Semua', 'Lunas', 'Menunggu Konfirmasi', 'Ditolak', 'Belum Bayar', 'Dinonaktifkan']),
+            ],
+            'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(self::SORT_OPTIONS)],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        $perPage = $validated['per_page'] ?? 15;
+
+        $query = Iuran::with([
+            'warga:id_warga,nama',
+            'periode:id_periode,tahun,nama_kegiatan,status',
+            'tagihan:id_tagihan,nama_tagihan',
+            'pembayaran' => function ($q) {
+                $q->with('verifikator:id_akun,username')
+                    ->orderByDesc('tanggal_bayar')
+                    ->orderByDesc('id_pembayaran');
+            },
+        ]);
+
+        if (!empty($validated['id_periode'])) {
+            $query->where('id_periode', $validated['id_periode']);
+        }
+
+        if (!empty($validated['tahun'])) {
+            $tahun = $validated['tahun'];
+            $query->whereHas('periode', function ($q) use ($tahun) {
+                $q->where('tahun', $tahun);
+            });
+        }
+
+        if (!empty($validated['id_warga'])) {
+            $query->where('id_warga', $validated['id_warga']);
+        }
+
+        if (!empty($validated['search'])) {
+            $search = trim($validated['search']);
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('warga', function ($warga) use ($search) {
+                    $warga->where('nama', 'like', '%' . $search . '%');
+                })->orWhere('nama_iuran', 'like', '%' . $search . '%')
+                    ->orWhereHas('tagihan', function ($tagihan) use ($search) {
+                        $tagihan->where('nama_tagihan', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        $this->applyHistoriStatusFilter($query, $validated['status'] ?? 'Semua');
+        $this->applyIuranSorting($query, $validated['sort'] ?? null, 'terbaru');
+
+        $data = $query->paginate($perPage);
+        $data->through(fn (Iuran $iuran) => $this->formatHistoriItem($iuran, true));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Histori manajemen iuran dan pembayaran berhasil diambil.',
+            'data' => $data,
+        ]);
+    }
+
+    /**
+     * Menerapkan pengurutan iuran berdasarkan whitelist parameter sort.
+     */
+    private function applyIuranSorting($query, ?string $sort, string $default): void
+    {
+        $selected = $sort ?: $default;
+
+        switch ($selected) {
+            case 'terlama':
+                $query->orderBy('iuran.created_at')
+                    ->orderBy('iuran.id_iuran');
+                break;
+
+            case 'nominal_tertinggi':
+                $query->orderByDesc('iuran.nominal')
+                    ->orderByDesc('iuran.id_iuran');
+                break;
+
+            case 'nominal_terendah':
+                $query->orderBy('iuran.nominal')
+                    ->orderByDesc('iuran.id_iuran');
+                break;
+
+            case 'jatuh_tempo_terdekat':
+                $query->orderBy('iuran.jatuh_tempo')
+                    ->orderByDesc('iuran.id_iuran');
+                break;
+
+            case 'status_pembayaran':
+                $query->orderByRaw(
+                    "CASE " .
+                    "WHEN iuran.status = 'Sudah Bayar' THEN 3 " .
+                    "WHEN EXISTS (SELECT 1 FROM pembayaran p WHERE p.id_iuran = iuran.id_iuran AND p.status_verifikasi = 'Menunggu') THEN 2 " .
+                    "ELSE 1 END ASC"
+                )
+                    ->orderBy('iuran.jatuh_tempo')
+                    ->orderByDesc('iuran.id_iuran');
+                break;
+
+            case 'terbaru':
+            default:
+                $query->orderByDesc('iuran.created_at')
+                    ->orderByDesc('iuran.id_iuran');
+                break;
+        }
+    }
+
+    /**
+     * Menerapkan filter status untuk endpoint histori iuran & pembayaran.
+     */
+    private function applyHistoriStatusFilter($query, string $status): void
+    {
+        if ($status === 'Lunas') {
+            $query->where('status', 'Sudah Bayar');
+        } elseif ($status === 'Dinonaktifkan') {
+            $query->where('is_aktif', false)
+                ->where('status', '!=', 'Sudah Bayar');
+        } elseif ($status === 'Menunggu Konfirmasi') {
+            $query->where('is_aktif', true)
+                ->where('status', 'Belum Bayar')
+                ->whereHas('pembayaran', function ($q) {
+                    $q->where('status_verifikasi', 'Menunggu');
+                });
+        } elseif ($status === 'Ditolak') {
+            $query->whereHas('pembayaran', function ($q) {
+                $q->where('status_verifikasi', 'Ditolak');
+            });
+        } elseif ($status === 'Belum Bayar') {
+            $query->where('is_aktif', true)
+                ->where('status', 'Belum Bayar')
+                ->whereDoesntHave('pembayaran', function ($q) {
+                    $q->where('status_verifikasi', 'Menunggu');
+                });
+        }
+    }
+
+    /**
+     * Memformat satu item histori iuran dan seluruh riwayat pembayarannya berdasarkan data aktual database.
+     */
+    private function formatHistoriItem(Iuran $iuran, bool $includeWarga): array
+    {
+        $pembayaranList = $iuran->pembayaran;
+        $pembayaranTerakhir = $pembayaranList->first();
+        $pembayaranDiterima = $pembayaranList->firstWhere('status_verifikasi', 'Diterima');
+        $pembayaranAcuan = ($iuran->status === 'Sudah Bayar' && $pembayaranDiterima)
+            ? $pembayaranDiterima
+            : $pembayaranTerakhir;
+
+        if ($iuran->status === 'Sudah Bayar') {
+            $statusPembayaran = 'Lunas';
+        } elseif (!$iuran->is_aktif) {
+            $statusPembayaran = 'Dinonaktifkan';
+        } elseif ($pembayaranTerakhir && $pembayaranTerakhir->status_verifikasi === 'Menunggu') {
+            $statusPembayaran = 'Menunggu Konfirmasi';
+        } elseif ($pembayaranTerakhir && $pembayaranTerakhir->status_verifikasi === 'Ditolak') {
+            $statusPembayaran = 'Ditolak';
+        } else {
+            $statusPembayaran = 'Belum Bayar';
+        }
+
+        $jumlahDitolak = $pembayaranList->where('status_verifikasi', 'Ditolak')->count();
+
+        $item = [
+            'id_iuran' => $iuran->id_iuran,
+            'id_tagihan' => $iuran->id_tagihan,
+            'id_periode' => $iuran->id_periode,
+            'periode' => $iuran->periode ? [
+                'id_periode' => $iuran->periode->id_periode,
+                'tahun' => $iuran->periode->tahun,
+                'nama_kegiatan' => $iuran->periode->nama_kegiatan,
+                'status' => $iuran->periode->status,
+            ] : null,
+            'nama_tagihan' => $iuran->nama_iuran,
+            'nominal' => $iuran->nominal,
+            'jatuh_tempo' => $iuran->jatuh_tempo,
+            'is_aktif' => (bool) $iuran->is_aktif,
+            'status_tagihan' => $iuran->status,
+            'status_pembayaran' => $statusPembayaran,
+            'status_verifikasi_terakhir' => $pembayaranAcuan?->status_verifikasi,
+            'tanggal_bayar' => $pembayaranAcuan?->tanggal_bayar,
+            'tanggal_verifikasi' => $pembayaranAcuan?->tanggal_verifikasi,
+            'diverifikasi_oleh' => $pembayaranAcuan?->verifikator?->username,
+            'ada_pembayaran_ditolak' => $jumlahDitolak > 0,
+            'jumlah_pembayaran_ditolak' => $jumlahDitolak,
+            'riwayat_pembayaran' => $pembayaranList->map(function (Pembayaran $pembayaran) {
+                return [
+                    'id_pembayaran' => $pembayaran->id_pembayaran,
+                    'tanggal_bayar' => $pembayaran->tanggal_bayar,
+                    'nominal' => $pembayaran->nominal,
+                    'metode' => $pembayaran->metode,
+                    'status_verifikasi' => $pembayaran->status_verifikasi,
+                    'tanggal_verifikasi' => $pembayaran->tanggal_verifikasi,
+                    'diverifikasi_oleh' => $pembayaran->verifikator?->username,
+                    'bukti_bayar_url' => $pembayaran->bukti_bayar_url,
+                ];
+            })->values()->all(),
+        ];
+
+        if ($includeWarga) {
+            return array_merge([
+                'id_warga' => $iuran->id_warga,
+                'nama_kepala_keluarga' => $iuran->warga?->nama,
+            ], $item);
+        }
+
+        return $item;
     }
 
 

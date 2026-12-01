@@ -1843,7 +1843,7 @@
                 "tags": [
                     "Warga - Iuran"
                 ],
-                "summary": "Melihat daftar iuran warga",
+                "summary": "Melihat daftar iuran warga pada periode aktif",
                 "description": "Mengambil daftar iuran milik warga yang login.",
                 "operationId": "getDaftarIuranWarga",
                 "parameters": [
@@ -1860,6 +1860,24 @@
                                 "Sudah Bayar"
                             ],
                             "example": "Semua"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Pengurutan daftar iuran",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "terbaru",
+                                "terlama",
+                                "nominal_tertinggi",
+                                "nominal_terendah",
+                                "jatuh_tempo_terdekat",
+                                "status_pembayaran"
+                            ],
+                            "example": "jatuh_tempo_terdekat"
                         }
                     }
                 ],
@@ -2262,6 +2280,44 @@
                         }
                     },
                     {
+                        "name": "id_periode",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID Periode (default: periode aktif)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "semua_periode",
+                        "in": "query",
+                        "description": "Tampilkan semua periode jika bernilai 1/true (diabaikan jika id_periode diisi)",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "example": false
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Pengurutan daftar iuran",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "terbaru",
+                                "terlama",
+                                "nominal_tertinggi",
+                                "nominal_terendah",
+                                "jatuh_tempo_terdekat",
+                                "status_pembayaran"
+                            ],
+                            "example": "terbaru"
+                        }
+                    },
+                    {
                         "name": "per_page",
                         "in": "query",
                         "description": "Jumlah data per halaman (1-50)",
@@ -2373,6 +2429,262 @@
                     },
                     "403": {
                         "description": "Akun tidak terhubung dengan warga"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/warga/iuran/histori": {
+            "get": {
+                "tags": [
+                    "Warga - Iuran"
+                ],
+                "summary": "Histori gabungan iuran dan pembayaran warga lintas periode",
+                "description": "Menampilkan seluruh tagihan iuran milik warga dari semua periode (aktif maupun selesai), termasuk tagihan nonaktif, pembayaran diterima, dan pembayaran ditolak.",
+                "operationId": "getHistoriIuranWarga",
+                "parameters": [
+                    {
+                        "name": "id_periode",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID Periode",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "tahun",
+                        "in": "query",
+                        "description": "Filter berdasarkan tahun periode",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 2025
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter status histori iuran",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Semua",
+                                "Lunas",
+                                "Menunggu Konfirmasi",
+                                "Ditolak",
+                                "Belum Bayar",
+                                "Dinonaktifkan"
+                            ],
+                            "example": "Semua"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Pengurutan histori iuran",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "terbaru",
+                                "terlama",
+                                "nominal_tertinggi",
+                                "nominal_terendah",
+                                "jatuh_tempo_terdekat",
+                                "status_pembayaran"
+                            ],
+                            "example": "terbaru"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Jumlah data per halaman (1-50)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 50,
+                            "minimum": 1,
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Histori iuran dan pembayaran berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Akun tidak terhubung dengan warga"
+                    },
+                    "422": {
+                        "description": "Parameter tidak valid"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/manajemen/iuran/histori": {
+            "get": {
+                "tags": [
+                    "Manajemen - Iuran"
+                ],
+                "summary": "Histori gabungan iuran dan pembayaran seluruh warga lintas periode",
+                "description": "Menampilkan seluruh tagihan iuran dan riwayat pembayaran seluruh warga dari semua periode (aktif maupun selesai), termasuk tagihan nonaktif, pembayaran diterima, dan pembayaran ditolak.",
+                "operationId": "getHistoriIuranManajemen",
+                "parameters": [
+                    {
+                        "name": "id_periode",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID Periode",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "tahun",
+                        "in": "query",
+                        "description": "Filter berdasarkan tahun periode",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 2025
+                        }
+                    },
+                    {
+                        "name": "id_warga",
+                        "in": "query",
+                        "description": "Filter berdasarkan ID Warga",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter status histori iuran",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Semua",
+                                "Lunas",
+                                "Menunggu Konfirmasi",
+                                "Ditolak",
+                                "Belum Bayar",
+                                "Dinonaktifkan"
+                            ],
+                            "example": "Semua"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Pencarian nama kepala keluarga atau nama tagihan",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Budi"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Pengurutan histori iuran",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "terbaru",
+                                "terlama",
+                                "nominal_tertinggi",
+                                "nominal_terendah",
+                                "jatuh_tempo_terdekat",
+                                "status_pembayaran"
+                            ],
+                            "example": "terbaru"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Jumlah data per halaman (1-50)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 50,
+                            "minimum": 1,
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Histori manajemen iuran berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Belum login"
+                    },
+                    "403": {
+                        "description": "Tidak memiliki hak akses"
+                    },
+                    "422": {
+                        "description": "Parameter tidak valid"
                     }
                 },
                 "security": [
