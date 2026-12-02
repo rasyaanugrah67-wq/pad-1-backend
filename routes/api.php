@@ -379,6 +379,16 @@ Route::patch('/lomba/manage/{id_lomba}/pulihkan', [
     'pulihkan'
 ])->whereNumber('id_lomba');
 
+Route::patch('/lomba/manage/{id_lomba}/tutup-pendaftaran', [
+    LombaManagementController::class,
+    'tutupPendaftaran'
+])->whereNumber('id_lomba');
+
+Route::post('/lomba/manage/{id_lomba}/pemerataan-tim', [
+    LombaManagementController::class,
+    'pemerataanTim'
+])->whereNumber('id_lomba');
+
 
 Route::put('/lomba/manage/{id_lomba}', [
     LombaManagementController::class,

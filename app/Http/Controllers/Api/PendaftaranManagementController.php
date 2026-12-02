@@ -544,6 +544,23 @@ class PendaftaranManagementController extends Controller
             )
             : 0;
 
+        $sisaSlotTim = max(0, $kapasitasTim - $jumlahTimLama - $jumlahTimOtomatis);
+
+        $alasanBelumDapatTim = null;
+        if ($jumlahMenungguTim > 0) {
+            if ($lomba->status === 'Dibuka') {
+                $alasanBelumDapatTim = 'Pendaftaran masih dibuka; peserta menunggu pengacakan normal atau penutupan pendaftaran.';
+            } elseif ($lomba->status !== 'Selesai') {
+                $alasanBelumDapatTim = 'Lomba berstatus Nonaktif; pemerataan tim hanya berjalan saat pendaftaran berstatus Selesai.';
+            } elseif ($jumlahMenungguTim < 3) {
+                $alasanBelumDapatTim = 'Jumlah peserta tersisa kurang dari 3 orang sehingga tidak dapat membentuk tim baru.';
+            } elseif ($sisaSlotTim <= 0) {
+                $alasanBelumDapatTim = 'Kapasitas tim lomba sudah penuh sehingga tidak dapat membentuk tim tambahan.';
+            } else {
+                $alasanBelumDapatTim = 'Tersedia peserta menunggu yang dapat diproses melalui pemerataan tim.';
+            }
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Informasi kuota lomba berhasil diambil.',
@@ -560,6 +577,12 @@ class PendaftaranManagementController extends Controller
                 'kuota_penuh' => $sisaKapasitas <= 0,
                 'pendaftaran_dibuka' => $lomba->status === 'Dibuka'
                     && $sisaKapasitas > 0,
+                'pemerataan_tim' => [
+                    'pendaftaran_ditutup' => $lomba->status === 'Selesai',
+                    'sisa_slot_tim' => $sisaSlotTim,
+                    'peserta_belum_dapat_tim' => $jumlahMenungguTim,
+                    'alasan_belum_dapat_tim' => $alasanBelumDapatTim,
+                ],
             ],
         ]);
     }

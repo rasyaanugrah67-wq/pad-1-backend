@@ -4420,6 +4420,89 @@
                 ]
             }
         },
+        "/api/lomba/manage/{id_lomba}/tutup-pendaftaran": {
+            "patch": {
+                "tags": [
+                    "Manajemen Lomba"
+                ],
+                "summary": "Menutup pendaftaran lomba dan menjalankan pemerataan tim beregu",
+                "description": "Mengubah status lomba menjadi Selesai agar pendaftaran resmi ditutup. Untuk lomba beregu, sistem otomatis menjalankan pemerataan peserta yang masih menunggu tim (minimal 3 orang per tim).",
+                "operationId": "tutupPendaftaranLomba",
+                "parameters": [
+                    {
+                        "name": "id_lomba",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pendaftaran lomba berhasil ditutup"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Akses ditolak"
+                    },
+                    "404": {
+                        "description": "Lomba tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/lomba/manage/{id_lomba}/pemerataan-tim": {
+            "post": {
+                "tags": [
+                    "Manajemen Lomba"
+                ],
+                "summary": "Menjalankan pemerataan sisa peserta lomba beregu (idempotent)",
+                "description": "Hanya dapat dijalankan setelah pendaftaran lomba beregu ditutup (status Selesai).",
+                "operationId": "pemerataanTimLombaBeregu",
+                "parameters": [
+                    {
+                        "name": "id_lomba",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pemerataan tim selesai diproses"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Akses ditolak"
+                    },
+                    "404": {
+                        "description": "Lomba tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Lomba masih dibuka atau bukan lomba beregu"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/warga/notifikasi": {
             "get": {
                 "tags": [

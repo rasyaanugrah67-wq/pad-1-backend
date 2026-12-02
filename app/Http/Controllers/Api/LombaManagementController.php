@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Lomba;
 use App\Models\Periode;
+use App\Services\BereguTeamEqualizationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -411,6 +412,12 @@ public function update(Request $request, $id_lomba): JsonResponse
             'min:1',
         ],
 
+        'status' => [
+            'sometimes',
+            'required',
+            Rule::in(['Dibuka', 'Selesai', 'Nonaktif']),
+        ],
+
         'batas_anggota_tim' => [
             'sometimes',
             'nullable',
@@ -499,12 +506,17 @@ public function update(Request $request, $id_lomba): JsonResponse
         ], 422);
     }
 
-    DB::transaction(function () use ($lomba, $validated) {
+    $pemerataanTim = null;
+
+    DB::transaction(function () use ($lomba, $validated, &$pemerataanTim) {
+        $statusSebelumnya = $lomba->status;
+
         // Update data utama lomba hanya field yang dikirim.
         $fieldLomba = [
             'id_kategori',
             'nama_lomba',
             'jenis_pendaftaran',
+            'status',
             'deskripsi',
             'gambar',
             'kapasitas_peserta',
@@ -557,6 +569,15 @@ public function update(Request $request, $id_lomba): JsonResponse
                 ]);
             }
         }
+
+        if (
+            $statusSebelumnya === 'Dibuka'
+            && $lomba->status === 'Selesai'
+            && $lomba->isBeregu()
+        ) {
+            $pemerataanTim = app(BereguTeamEqualizationService::class)
+                ->equalize($lomba->id_lomba);
+        }
     });
 
     $lomba->refresh()->load([
@@ -565,7 +586,7 @@ public function update(Request $request, $id_lomba): JsonResponse
         'jadwal',
     ]);
 
-    return response()->json([
+    $response = [
         'success' => true,
         'message' => 'Lomba berhasil diperbarui.',
         'data' => [
@@ -581,8 +602,14 @@ public function update(Request $request, $id_lomba): JsonResponse
             'batas_anggota_tim' => $lomba->batas_anggota_tim,
             'detail' => $lomba->detail,
             'jadwal' => $lomba->jadwal,
-          ],
-        ]);
+        ],
+    ];
+
+    if ($pemerataanTim !== null) {
+        $response['pemerataan_tim'] = $pemerataanTim;
+    }
+
+    return response()->json($response);
     }
 
     
@@ -963,6 +990,131 @@ public function destroy($id_lomba): JsonResponse
                 'nama_lomba' => $lomba->nama_lomba,
                 'is_arsip' => (bool) $lomba->is_arsip,
             ],
+        ]);
+    }
+
+    /**
+     * @OA\Patch(
+     *     path="/api/lomba/manage/{id_lomba}/tutup-pendaftaran",
+     *     operationId="tutupPendaftaranLomba",
+     *     tags={"Manajemen Lomba"},
+     *     summary="Menutup pendaftaran lomba dan menjalankan pemerataan tim beregu",
+     *     description="Mengubah status lomba menjadi Selesai agar pendaftaran resmi ditutup. Untuk lomba beregu, sistem otomatis menjalankan pemerataan peserta yang masih menunggu tim (minimal 3 orang per tim).",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id_lomba",
+     *         in="path",
+     *         required=true,
+     *         @OA\Schema(type="integer", example=3)
+     *     ),
+     *     @OA\Response(response=200, description="Pendaftaran lomba berhasil ditutup"),
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=403, description="Akses ditolak"),
+     *     @OA\Response(response=404, description="Lomba tidak ditemukan")
+     * )
+     */
+    public function tutupPendaftaran($id_lomba): JsonResponse
+    {
+        $lomba = Lomba::find($id_lomba);
+
+        if (!$lomba) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Lomba tidak ditemukan.',
+            ], 404);
+        }
+
+        $pemerataanTim = DB::transaction(function () use ($lomba) {
+            $locked = Lomba::where('id_lomba', $lomba->id_lomba)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($locked->status === 'Dibuka') {
+                $locked->status = 'Selesai';
+                $locked->save();
+            }
+
+            if ($locked->isBeregu()) {
+                return app(BereguTeamEqualizationService::class)
+                    ->equalize($locked->id_lomba);
+            }
+
+            return null;
+        });
+
+        $lomba->refresh();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pendaftaran lomba berhasil ditutup.',
+            'data' => [
+                'id_lomba' => $lomba->id_lomba,
+                'nama_lomba' => $lomba->nama_lomba,
+                'jenis_pendaftaran' => $lomba->jenis_pendaftaran,
+                'status' => $lomba->status,
+            ],
+            'pemerataan_tim' => $pemerataanTim,
+        ]);
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/api/lomba/manage/{id_lomba}/pemerataan-tim",
+     *     operationId="pemerataanTimLombaBeregu",
+     *     tags={"Manajemen Lomba"},
+     *     summary="Menjalankan pemerataan sisa peserta lomba beregu (idempotent)",
+     *     description="Hanya dapat dijalankan setelah pendaftaran lomba beregu ditutup (status Selesai).",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id_lomba",
+     *         in="path",
+     *         required=true,
+     *         @OA\Schema(type="integer", example=3)
+     *     ),
+     *     @OA\Response(response=200, description="Pemerataan tim selesai diproses"),
+     *     @OA\Response(response=401, description="Unauthenticated"),
+     *     @OA\Response(response=403, description="Akses ditolak"),
+     *     @OA\Response(response=404, description="Lomba tidak ditemukan"),
+     *     @OA\Response(response=422, description="Lomba masih dibuka atau bukan lomba beregu")
+     * )
+     */
+    public function pemerataanTim($id_lomba): JsonResponse
+    {
+        $lomba = Lomba::find($id_lomba);
+
+        if (!$lomba) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Lomba tidak ditemukan.',
+            ], 404);
+        }
+
+        if (!$lomba->isBeregu()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pemerataan tim hanya berlaku untuk lomba beregu.',
+            ], 422);
+        }
+
+        if ($lomba->status !== 'Selesai') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pemerataan tim hanya dapat dijalankan setelah pendaftaran lomba berstatus Selesai.',
+            ], 422);
+        }
+
+        $hasil = app(BereguTeamEqualizationService::class)
+            ->equalize($lomba->id_lomba);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pemerataan tim lomba beregu berhasil diproses.',
+            'data' => [
+                'id_lomba' => $lomba->id_lomba,
+                'nama_lomba' => $lomba->nama_lomba,
+                'status' => $lomba->status,
+            ],
+            'pemerataan_tim' => $hasil,
         ]);
     }
 
