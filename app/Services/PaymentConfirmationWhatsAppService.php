@@ -75,16 +75,25 @@ class PaymentConfirmationWhatsAppService
         $log = $claim['log'];
 
         try {
-            $verifiedAt = $pembayaran->tanggal_verifikasi
-                ? $pembayaran->tanggal_verifikasi->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i') . ' WIB'
-                : null;
+            $waktuPembayaran = $pembayaran->tanggal_bayar
+                ? $pembayaran->tanggal_bayar->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i') . ' WIB'
+                : ($pembayaran->tanggal_verifikasi
+                    ? $pembayaran->tanggal_verifikasi->copy()->setTimezone('Asia/Jakarta')->format('d-m-Y H:i') . ' WIB'
+                    : null);
+
+            $nominalTagihan = $pembayaran->nominal_tagihan > 0
+                ? (float) $pembayaran->nominal_tagihan
+                : (float) $iuran->nominal;
+            $nominalSumbangan = (float) $pembayaran->nominal_sumbangan;
 
             $result = $this->whatsApp->sendPaymentConfirmationWithResult(
                 (string) $warga->no_hp,
                 (string) $warga->nama,
                 (float) $pembayaran->nominal,
                 $iuran->nama_iuran,
-                $verifiedAt
+                $waktuPembayaran,
+                $nominalTagihan,
+                $nominalSumbangan
             );
 
             $state = match ($result['state']) {

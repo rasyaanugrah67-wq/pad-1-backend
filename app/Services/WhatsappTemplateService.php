@@ -50,12 +50,15 @@ class WhatsappTemplateService
             self::KEY_PAYMENT_CONFIRMED => [
                 'title' => 'Konfirmasi Pembayaran Diterima',
                 'description' => 'Dikirim otomatis setelah Admin atau Panitia memverifikasi pembayaran menjadi Diterima.',
-                'body' => "Halo Bapak/Ibu {nama},\n\nTerima kasih, pembayaran {nama_iuran} Anda telah diverifikasi dan diterima oleh Panitia.\n\nNominal: Rp{nominal}\nStatus iuran: Sudah Bayar\nWaktu verifikasi: {waktu}\n\nTerima kasih atas partisipasi dan dukungan Anda untuk kegiatan 17 Agustus.",
-                'placeholders' => ['nama', 'nama_iuran', 'nominal', 'tanggal', 'waktu'],
+                'body' => "Halo Bapak/Ibu {nama},\n\nTerima kasih, pembayaran {nama_iuran} Anda telah diverifikasi dan diterima oleh Panitia.\n\nTagihan: Rp{nominal_tagihan}\nPembayaran: Rp{nominal}{rincian_sumbangan}\nStatus iuran: Sudah Bayar\nWaktu pembayaran: {waktu}\n\nTerima kasih atas partisipasi dan dukungan Anda untuk kegiatan 17 Agustus.",
+                'placeholders' => ['nama', 'nama_iuran', 'nominal', 'nominal_tagihan', 'nominal_sumbangan', 'rincian_sumbangan', 'tanggal', 'waktu'],
                 'sample_data' => [
                     'nama' => 'Siti Aminah',
                     'nama_iuran' => 'Iuran HUT RI 2026',
-                    'nominal' => '50.000',
+                    'nominal' => '100.000',
+                    'nominal_tagihan' => '75.000',
+                    'nominal_sumbangan' => '25.000',
+                    'rincian_sumbangan' => "\nSumbangan sukarela: Rp25.000",
                     'tanggal' => '05-08-2026',
                     'waktu' => '05-08-2026 10:15 WIB',
                 ],
@@ -253,7 +256,14 @@ class WhatsappTemplateService
                 }
 
                 if (trim((string) $template->body) !== '') {
-                    $body = (string) $template->body;
+                    $dbBody = (string) $template->body;
+                    $isLegacyPaymentConfirmed = $key === self::KEY_PAYMENT_CONFIRMED
+                        && str_contains($dbBody, 'Nominal: Rp{nominal}')
+                        && !str_contains($dbBody, '{nominal_tagihan}');
+
+                    if (!$isLegacyPaymentConfirmed) {
+                        $body = $dbBody;
+                    }
                 }
             }
         } catch (Throwable $exception) {
@@ -278,10 +288,18 @@ class WhatsappTemplateService
     public function renderText(string $key, string $templateBody, array $variables): string
     {
         $allowed = $this->allowedPlaceholders($key);
+        $optionalEmptyAllowed = ['rincian_sumbangan'];
         $replacements = [];
 
         foreach ($allowed as $placeholder) {
-            $value = trim((string) ($variables[$placeholder] ?? ''));
+            $raw = (string) ($variables[$placeholder] ?? '');
+
+            if (in_array($placeholder, $optionalEmptyAllowed, true)) {
+                $replacements['{' . $placeholder . '}'] = trim($raw) !== '' ? $raw : '';
+                continue;
+            }
+
+            $value = trim($raw);
             $replacements['{' . $placeholder . '}'] = $value !== '' ? $value : '-';
         }
 

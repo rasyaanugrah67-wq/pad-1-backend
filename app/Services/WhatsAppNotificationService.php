@@ -288,14 +288,18 @@ class WhatsAppNotificationService
         string $name,
         float $nominal,
         ?string $namaIuran = null,
-        ?string $verifiedAt = null
+        ?string $waktuPembayaran = null,
+        ?float $nominalTagihan = null,
+        ?float $nominalSumbangan = null
     ): bool {
         $result = $this->sendPaymentConfirmationWithResult(
             $phoneNumber,
             $name,
             $nominal,
             $namaIuran,
-            $verifiedAt
+            $waktuPembayaran,
+            $nominalTagihan,
+            $nominalSumbangan
         );
 
         return $result['success'];
@@ -309,10 +313,19 @@ class WhatsAppNotificationService
         string $name,
         float $nominal,
         ?string $namaIuran = null,
-        ?string $verifiedAt = null
+        ?string $waktuPembayaran = null,
+        ?float $nominalTagihan = null,
+        ?float $nominalSumbangan = null
     ): array {
         $formattedNominal = number_format($nominal, 0, ',', '.');
-        $tanggal = $verifiedAt ? trim(explode(' ', $verifiedAt)[0] ?? $verifiedAt) : now('Asia/Jakarta')->format('d-m-Y');
+        $resolvedTagihan = $nominalTagihan !== null ? $nominalTagihan : $nominal;
+        $formattedTagihan = number_format($resolvedTagihan, 0, ',', '.');
+        $resolvedSumbangan = $nominalSumbangan !== null ? max(0.0, $nominalSumbangan) : 0.0;
+        $formattedSumbangan = number_format($resolvedSumbangan, 0, ',', '.');
+        $rincianSumbangan = $resolvedSumbangan > 0
+            ? "\nSumbangan sukarela: Rp" . $formattedSumbangan
+            : '';
+        $tanggal = $waktuPembayaran ? trim(explode(' ', $waktuPembayaran)[0] ?? $waktuPembayaran) : now('Asia/Jakarta')->format('d-m-Y');
 
         return $this->sendFromTemplate(
             $phoneNumber,
@@ -321,8 +334,11 @@ class WhatsAppNotificationService
                 'nama' => $name,
                 'nama_iuran' => $namaIuran ?: 'Iuran Kegiatan 17 Agustus',
                 'nominal' => $formattedNominal,
+                'nominal_tagihan' => $formattedTagihan,
+                'nominal_sumbangan' => $formattedSumbangan,
+                'rincian_sumbangan' => $rincianSumbangan,
                 'tanggal' => $tanggal,
-                'waktu' => $verifiedAt ?: now('Asia/Jakarta')->format('d-m-Y H:i') . ' WIB',
+                'waktu' => $waktuPembayaran ?: now('Asia/Jakarta')->format('d-m-Y H:i') . ' WIB',
             ]
         );
     }

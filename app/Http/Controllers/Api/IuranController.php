@@ -340,30 +340,26 @@ class IuranController extends Controller
             ],
         ]);
 
-        if (
-            round((float) $validated['nominal'], 2) !==
-            round((float) $iuran->nominal, 2)
-        ) {
+        $nominalTagihan = round((float) $iuran->nominal, 2);
+        $nominalAktual = round((float) $validated['nominal'], 2);
+
+        if ($nominalAktual < $nominalTagihan) {
             return response()->json([
                 'success' => false,
-                'message' => 'Nominal pembayaran harus sesuai dengan tagihan iuran (Rp ' .
-                    number_format($iuran->nominal, 0, ',', '.') . ').',
+                'message' => 'Nominal pembayaran tidak boleh kurang dari tagihan iuran (Rp ' .
+                    number_format($nominalTagihan, 0, ',', '.') . ').',
             ], 422);
         }
 
-        $cloudinary = null;
+        // Hitung kelebihan dan sumbangan sukarela otomatis di backend; abaikan nilai dari request.
+        $kelebihanBayar = round(max(0, $nominalAktual - $nominalTagihan), 2);
+        $nominalSumbangan = $kelebihanBayar;
+
         $publicId = null;
 
         try {
-            $cloudinary = new Cloudinary();
-
-            $upload = $cloudinary->uploadApi()->upload(
-                $request->file('bukti_bayar')->getRealPath(),
-                [
-                    'folder' => 'pad/bukti-pembayaran',
-                    'resource_type' => 'image',
-                    'type' => 'authenticated',
-                ]
+            $upload = $this->uploadBuktiBayar(
+                $request->file('bukti_bayar')->getRealPath()
             );
 
             $publicId = $upload['public_id'];
@@ -374,14 +370,25 @@ class IuranController extends Controller
                 $iuran,
                 $validated,
                 $idWarga,
+                $nominalAktual,
+                $nominalTagihan,
+                $kelebihanBayar,
+                $nominalSumbangan,
                 $publicId,
                 $secureUrl,
                 $format
             ) {
+                $lockedIuran = Iuran::where('id_iuran', $iuran->id_iuran)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
                 $p = Pembayaran::create([
-                    'id_iuran' => $iuran->id_iuran,
+                    'id_iuran' => $lockedIuran->id_iuran,
                     'tanggal_bayar' => now(),
-                    'nominal' => $iuran->nominal,
+                    'nominal' => $nominalAktual,
+                    'nominal_tagihan' => $nominalTagihan,
+                    'kelebihan_bayar' => $kelebihanBayar,
+                    'nominal_sumbangan' => $nominalSumbangan,
                     'metode' => $validated['metode'],
                     'bukti_bayar' => $secureUrl,
                     'cloudinary_public_id' => $publicId,
@@ -391,12 +398,17 @@ class IuranController extends Controller
                     'tanggal_verifikasi' => null,
                 ]);
 
+                $pesanNotifikasi = 'Pembayaran iuran sebesar Rp ' .
+                    number_format($nominalAktual, 0, ',', '.') .
+                    ($nominalSumbangan > 0
+                        ? ' (termasuk sumbangan sukarela Rp ' . number_format($nominalSumbangan, 0, ',', '.') . ')'
+                        : '') .
+                    ' berhasil diajukan dan sedang menunggu verifikasi panitia.';
+
                 Notifikasi::create([
                     'id_warga' => $idWarga,
                     'judul' => 'Pengajuan Pembayaran Iuran',
-                    'pesan' => 'Pembayaran iuran sebesar Rp ' .
-                        number_format($iuran->nominal, 0, ',', '.') .
-                        ' berhasil diajukan dan sedang menunggu verifikasi panitia.',
+                    'pesan' => $pesanNotifikasi,
                     'tipe' => 'Iuran',
                     'status_baca' => false,
                 ]);
@@ -411,9 +423,9 @@ class IuranController extends Controller
             ], 201);
 
         } catch (Throwable $e) {
-            if ($cloudinary && $publicId) {
+            if ($publicId) {
                 try {
-                    $cloudinary->uploadApi()->destroy($publicId, [
+                    (new Cloudinary())->uploadApi()->destroy($publicId, [
                         'resource_type' => 'image',
                         'type' => 'authenticated',
                     ]);
@@ -429,6 +441,28 @@ class IuranController extends Controller
                 'message' => 'Gagal mengajukan pembayaran. Silakan coba kembali.',
             ], 500);
         }
+    }
+
+    /**
+     * Mengunggah file bukti pembayaran ke Cloudinary dengan tipe authenticated.
+     *
+     * @return array{public_id: string, secure_url: string, format: string}
+     */
+    protected function uploadBuktiBayar(string $realPath): array
+    {
+        $cloudinary = new Cloudinary();
+
+        $upload = $cloudinary->uploadApi()->upload($realPath, [
+            'folder' => 'pad/bukti-pembayaran',
+            'resource_type' => 'image',
+            'type' => 'authenticated',
+        ]);
+
+        return [
+            'public_id' => $upload['public_id'],
+            'secure_url' => $upload['secure_url'],
+            'format' => $upload['format'],
+        ];
     }
 
         /**
@@ -907,6 +941,12 @@ public function daftarIuranManajemen(Request $request): JsonResponse
             'id_pembayaran' => $pembayaran?->id_pembayaran,
             'nama_kepala_keluarga' => $iuran->warga?->nama,
             'nominal' => $iuran->nominal,
+            'nominal_tagihan' => $pembayaran ? ($pembayaran->nominal_tagihan > 0 ? $pembayaran->nominal_tagihan : $iuran->nominal) : $iuran->nominal,
+            'nominal_dibayar' => $pembayaran?->nominal,
+            'kelebihan_bayar' => $pembayaran?->kelebihan_bayar ?? '0.00',
+            'nominal_sumbangan' => ($pembayaran && $pembayaran->status_verifikasi === 'Diterima')
+                ? $pembayaran->nominal_sumbangan
+                : '0.00',
             'tanggal_bayar' => $pembayaran?->tanggal_bayar,
             'bukti_bayar_url' => $pembayaran?->bukti_bayar_url,
             'status' => $statusTampilan,
@@ -1056,9 +1096,12 @@ public function daftarIuranManajemen(Request $request): JsonResponse
                 'required',
                 Rule::in(['Diterima', 'Ditolak']),
             ],
+            'nominal_aktual' => ['nullable', 'numeric', 'min:1'],
         ]);
 
         $keputusan = $validated['keputusan'];
+        $hasNominalKoreksi = array_key_exists('nominal_aktual', $validated) && $validated['nominal_aktual'] !== null;
+        $nominalKoreksiInput = $hasNominalKoreksi ? round((float) $validated['nominal_aktual'], 2) : null;
         $akun = $request->user();
 
         if (!$akun) {
@@ -1073,6 +1116,8 @@ public function daftarIuranManajemen(Request $request): JsonResponse
         $txResult = DB::transaction(function () use (
             $id_pembayaran,
             $keputusan,
+            $hasNominalKoreksi,
+            $nominalKoreksiInput,
             $idAkun
         ) {
             // Ambil pembayaran dan kunci selama proses verifikasi.
@@ -1111,8 +1156,31 @@ public function daftarIuranManajemen(Request $request): JsonResponse
                 ], 404);
             }
 
+            $nominalTagihan = round(
+                (float) ($pembayaran->nominal_tagihan > 0 ? $pembayaran->nominal_tagihan : $iuran->nominal),
+                2
+            );
+            $nominalSebelumnya = round((float) $pembayaran->nominal, 2);
+            $nominalAktual = $hasNominalKoreksi ? $nominalKoreksiInput : $nominalSebelumnya;
+
+            if ($keputusan === 'Diterima' && $nominalAktual < $nominalTagihan) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Nominal aktual pembayaran tidak boleh kurang dari tagihan iuran (Rp ' .
+                        number_format($nominalTagihan, 0, ',', '.') . ').',
+                ], 422);
+            }
+
+            $kelebihanBayar = round(max(0, $nominalAktual - $nominalTagihan), 2);
+            // Sumbangan otomatis tercatat sebesar kelebihan bayar jika Diterima; 0 jika Ditolak.
+            $nominalSumbangan = $keputusan === 'Diterima' ? $kelebihanBayar : 0.0;
+
             // Perbarui status pembayaran.
             $pembayaran->update([
+                'nominal' => $nominalAktual,
+                'nominal_tagihan' => $nominalTagihan,
+                'kelebihan_bayar' => $kelebihanBayar,
+                'nominal_sumbangan' => $nominalSumbangan,
                 'status_verifikasi' => $keputusan,
                 'diverifikasi_oleh' => $idAkun,
                 'tanggal_verifikasi' => now(),
@@ -1127,6 +1195,9 @@ public function daftarIuranManajemen(Request $request): JsonResponse
                 $judul = 'Pembayaran Iuran Diterima';
                 $pesan = 'Pembayaran iuran sebesar Rp ' .
                     number_format($pembayaran->nominal, 0, ',', '.') .
+                    ($nominalSumbangan > 0
+                        ? ' (termasuk sumbangan sukarela Rp ' . number_format($nominalSumbangan, 0, ',', '.') . ')'
+                        : '') .
                     ' telah diterima dan dikonfirmasi oleh panitia.';
             } else {
                 $iuran->update([
@@ -1181,6 +1252,10 @@ public function daftarIuranManajemen(Request $request): JsonResponse
             'data' => [
                 'id_pembayaran' => $pembayaran->id_pembayaran,
                 'id_iuran' => $iuran->id_iuran,
+                'nominal' => $pembayaran->nominal,
+                'nominal_tagihan' => $pembayaran->nominal_tagihan,
+                'kelebihan_bayar' => $pembayaran->kelebihan_bayar,
+                'nominal_sumbangan' => $pembayaran->nominal_sumbangan,
                 'status_verifikasi' => $pembayaran->status_verifikasi,
                 'status_iuran' => $iuran->status,
                 'diverifikasi_oleh' => $idAkun,
@@ -1577,6 +1652,11 @@ public function daftarIuranManajemen(Request $request): JsonResponse
             ] : null,
             'nama_tagihan' => $iuran->nama_iuran,
             'nominal' => $iuran->nominal,
+            'nominal_dibayar' => $pembayaranAcuan?->nominal,
+            'kelebihan_bayar' => $pembayaranAcuan?->kelebihan_bayar ?? '0.00',
+            'nominal_sumbangan' => ($pembayaranAcuan && $pembayaranAcuan->status_verifikasi === 'Diterima')
+                ? $pembayaranAcuan->nominal_sumbangan
+                : '0.00',
             'jatuh_tempo' => $iuran->jatuh_tempo,
             'is_aktif' => (bool) $iuran->is_aktif,
             'status_tagihan' => $iuran->status,
@@ -1587,11 +1667,16 @@ public function daftarIuranManajemen(Request $request): JsonResponse
             'diverifikasi_oleh' => $pembayaranAcuan?->verifikator?->username,
             'ada_pembayaran_ditolak' => $jumlahDitolak > 0,
             'jumlah_pembayaran_ditolak' => $jumlahDitolak,
-            'riwayat_pembayaran' => $pembayaranList->map(function (Pembayaran $pembayaran) {
+            'riwayat_pembayaran' => $pembayaranList->map(function (Pembayaran $pembayaran) use ($iuran) {
                 return [
                     'id_pembayaran' => $pembayaran->id_pembayaran,
                     'tanggal_bayar' => $pembayaran->tanggal_bayar,
                     'nominal' => $pembayaran->nominal,
+                    'nominal_tagihan' => $pembayaran->nominal_tagihan > 0 ? $pembayaran->nominal_tagihan : $iuran->nominal,
+                    'kelebihan_bayar' => $pembayaran->kelebihan_bayar ?? '0.00',
+                    'nominal_sumbangan' => $pembayaran->status_verifikasi === 'Ditolak'
+                        ? '0.00'
+                        : ($pembayaran->nominal_sumbangan ?? '0.00'),
                     'metode' => $pembayaran->metode,
                     'status_verifikasi' => $pembayaran->status_verifikasi,
                     'tanggal_verifikasi' => $pembayaran->tanggal_verifikasi,

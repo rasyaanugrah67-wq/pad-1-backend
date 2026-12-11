@@ -17,6 +17,9 @@ class Pembayaran extends Model
         'id_iuran',
         'tanggal_bayar',
         'nominal',
+        'nominal_tagihan',
+        'kelebihan_bayar',
+        'nominal_sumbangan',
         'metode',
         'bukti_bayar',
         'cloudinary_public_id',
@@ -30,6 +33,9 @@ class Pembayaran extends Model
         'tanggal_bayar' => 'datetime',
         'tanggal_verifikasi' => 'datetime',
         'nominal' => 'decimal:2',
+        'nominal_tagihan' => 'decimal:2',
+        'kelebihan_bayar' => 'decimal:2',
+        'nominal_sumbangan' => 'decimal:2',
     ];
 
     protected $appends = [
