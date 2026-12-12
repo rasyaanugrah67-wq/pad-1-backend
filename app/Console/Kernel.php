@@ -40,6 +40,11 @@ class Kernel extends ConsoleKernel
             ->everyFiveMinutes()
             ->timezone($matchTimezone)
             ->withoutOverlapping();
+
+        $schedule->command('lomba:close-expired-registrations')
+            ->everyFiveMinutes()
+            ->timezone('Asia/Jakarta')
+            ->withoutOverlapping();
     }
 
     /**

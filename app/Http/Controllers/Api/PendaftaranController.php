@@ -8,6 +8,7 @@ use App\Models\AnggotaPendaftaran;
 use App\Models\Lomba;
 use App\Models\Notifikasi;
 use App\Models\Pendaftaran;
+use App\Services\LombaRegistrationDeadlineService;
 use App\Support\PendaftaranFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -162,6 +163,16 @@ class PendaftaranController extends Controller
                 if (!$lomba || $lomba->status !== 'Dibuka') {
                     return [
                         'error' => 'Lomba tidak ditemukan atau pendaftarannya sudah ditutup.',
+                        'http_status' => 422,
+                    ];
+                }
+
+                $deadlineCheck = app(LombaRegistrationDeadlineService::class)
+                    ->closeIfDeadlineReached($lomba->id_lomba);
+
+                if ($deadlineCheck['closed']) {
+                    return [
+                        'error' => 'Pendaftaran lomba sudah ditutup karena melewati batas waktu pendaftaran.',
                         'http_status' => 422,
                     ];
                 }

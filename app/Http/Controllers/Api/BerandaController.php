@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BannerHutRi;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -109,10 +110,12 @@ class BerandaController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $now = CarbonImmutable::now('Asia/Jakarta');
+
         // 1. Ambil dan validasi tanggal
         $tanggal = $request->query(
             'tanggal',
-            now()->toDateString()
+            $now->toDateString()
         );
 
         $request->merge(['tanggal' => $tanggal]);
@@ -178,7 +181,8 @@ class BerandaController extends Controller
                 ->first();
         }
 
-        // 5. Ambil pertandingan yang sedang berlangsung
+        // 5. Ambil pertandingan yang benar-benar sedang berlangsung saat ini
+        $nowString = $now->format('Y-m-d H:i:s');
         $pertandingan = DB::table('pertandingan as p')
             ->join(
                 'lomba as l',
@@ -194,6 +198,13 @@ class BerandaController extends Controller
             )
             ->where('p.status', 'Berlangsung')
             ->where('l.is_arsip', false)
+            ->where('l.status', '!=', 'Nonaktif')
+            ->whereDate('p.waktu_mulai', $now->toDateString())
+            ->where('p.waktu_mulai', '<=', $nowString)
+            ->where(function ($query) use ($nowString) {
+                $query->whereNull('p.waktu_selesai')
+                    ->orWhere('p.waktu_selesai', '>=', $nowString);
+            })
             ->when($periode, function ($query) use ($periode) {
                 $query->where(
                     'l.id_periode',
@@ -249,6 +260,9 @@ class BerandaController extends Controller
                 ] : null,
 
                 'sedang_berlangsung' => $pertandingan,
+                'sedang_berlangsung_message' => $pertandingan->isEmpty()
+                    ? 'Tidak ada pertandingan yang sedang berlangsung.'
+                    : null,
             ],
         ]);
     }

@@ -150,6 +150,8 @@ class DashboardController extends Controller
             ->join('lomba as l', 'l.id_lomba', '=', 'p.id_lomba')
             ->leftJoin('jadwal_lomba as j', 'j.id_jadwal', '=', 'p.id_jadwal')
             ->where('l.id_periode', $idPeriode)
+            ->where('l.is_arsip', false)
+            ->where('l.status', '!=', 'Nonaktif')
             ->where('p.status', 'Berlangsung')
             ->whereDate('p.waktu_mulai', $now->toDateString())
             ->where('p.waktu_mulai', '<=', $now->format('Y-m-d H:i:s'))
@@ -244,6 +246,9 @@ class DashboardController extends Controller
                 'tanggal_filter' => $tanggalFilter,
                 'ringkasan' => $ringkasan,
                 'sedang_berlangsung' => $sedangBerlangsung,
+                'sedang_berlangsung_message' => $sedangBerlangsung->isEmpty()
+                    ? 'Tidak ada pertandingan yang sedang berlangsung.'
+                    : null,
                 'agenda' => $agenda,
             ],
         ]);
@@ -331,6 +336,7 @@ class DashboardController extends Controller
                     'pembayaran_belum_lunas' => 0,
                 ],
                 'sedang_berlangsung' => [],
+                'sedang_berlangsung_message' => 'Tidak ada pertandingan yang sedang berlangsung.',
                 'agenda' => [],
             ],
         ]);
