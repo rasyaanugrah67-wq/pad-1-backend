@@ -68,7 +68,14 @@ class TagihanIuranController extends Controller
     {
         $validated = $request->validate([
             'search'     => ['nullable', 'string', 'max:150'],
-            'is_aktif'   => ['nullable', 'boolean'],
+            'is_aktif'   => [
+                'nullable',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === null) {
+                        $fail("Parameter {$attribute} harus bernilai boolean (true/false/1/0).");
+                    }
+                },
+            ],
             'id_periode' => ['nullable', 'integer', 'exists:periode,id_periode'],
             'per_page'   => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
@@ -85,7 +92,7 @@ class TagihanIuranController extends Controller
         }
 
         if (isset($validated['is_aktif'])) {
-            $query->where('is_aktif', (bool) $validated['is_aktif']);
+            $query->where('is_aktif', filter_var($validated['is_aktif'], FILTER_VALIDATE_BOOLEAN));
         }
 
         if (!empty($validated['id_periode'])) {

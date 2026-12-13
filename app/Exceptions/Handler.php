@@ -27,6 +27,15 @@ class Handler extends ExceptionHandler
             //
         });
     }
+    protected function shouldReturnJson($request, Throwable $e): bool
+    {
+        if ($request->is('api/*')) {
+            return true;
+        }
+
+        return parent::shouldReturnJson($request, $e);
+    }
+
     protected function unauthenticated(
     $request,
     AuthenticationException $exception

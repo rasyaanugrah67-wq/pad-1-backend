@@ -361,12 +361,11 @@ class DemoPadSeeder extends Seeder
         Akun $panitiaAkun,
         CarbonImmutable $now
     ): void {
-        // Periode 2025 (Histori)
-        $tagihan2025 = $this->syncDemoTagihanNominal(TagihanIuran::firstOrCreate(
-            [
-                'id_periode' => $periode2025->id_periode,
-                'nama_tagihan' => 'Iuran HUT RI 2025 (Demo)',
-            ],
+        // Periode 2025
+        $tagihan2025 = $this->firstOrCreateAndSyncTagihan(
+            $periode2025->id_periode,
+            'Iuran HUT RI ke-80 Tahun 2025',
+            'Iuran HUT RI 2025 (Demo)',
             [
                 'nominal' => self::DEMO_IURAN_NOMINAL,
                 'jatuh_tempo' => '2025-08-10',
@@ -375,11 +374,11 @@ class DemoPadSeeder extends Seeder
                 'is_aktif' => true,
                 'created_by' => $adminAkun->id_akun,
             ]
-        ));
+        );
 
         foreach ($demoWargaList as $idx => $warga) {
             $isLunas = $idx < 40;
-            $iuran = $this->syncDemoIuranNominal(Iuran::firstOrCreate(
+            $iuran = $this->syncDemoIuranRecord(Iuran::firstOrCreate(
                 [
                     'id_tagihan' => $tagihan2025->id_tagihan,
                     'id_warga' => $warga->id_warga,
@@ -393,7 +392,7 @@ class DemoPadSeeder extends Seeder
                     'status' => $isLunas ? 'Sudah Bayar' : 'Belum Bayar',
                     'is_aktif' => true,
                 ]
-            ));
+            ), $tagihan2025);
 
             if ($iuran->pembayaran()->exists()) {
                 continue;
@@ -425,11 +424,10 @@ class DemoPadSeeder extends Seeder
         }
 
         // Periode 2026 (Aktif) - Tagihan utama aktif
-        $tagihan2026Aktif = $this->syncDemoTagihanNominal(TagihanIuran::firstOrCreate(
-            [
-                'id_periode' => $periode2026->id_periode,
-                'nama_tagihan' => 'Iuran Kebersihan & Lomba HUT RI 2026 (Demo)',
-            ],
+        $tagihan2026Aktif = $this->firstOrCreateAndSyncTagihan(
+            $periode2026->id_periode,
+            'Iuran Kebersihan & Lomba HUT RI ke-81',
+            'Iuran Kebersihan & Lomba HUT RI 2026 (Demo)',
             [
                 'nominal' => self::DEMO_IURAN_NOMINAL,
                 'jatuh_tempo' => $now->addDays(14)->toDateString(),
@@ -438,11 +436,11 @@ class DemoPadSeeder extends Seeder
                 'is_aktif' => true,
                 'created_by' => $adminAkun->id_akun,
             ]
-        ));
+        );
 
         foreach ($demoWargaList as $idx => $warga) {
             $isLunas = $idx < 25;
-            $iuran = $this->syncDemoIuranNominal(Iuran::firstOrCreate(
+            $iuran = $this->syncDemoIuranRecord(Iuran::firstOrCreate(
                 [
                     'id_tagihan' => $tagihan2026Aktif->id_tagihan,
                     'id_warga' => $warga->id_warga,
@@ -456,7 +454,7 @@ class DemoPadSeeder extends Seeder
                     'status' => $isLunas ? 'Sudah Bayar' : 'Belum Bayar',
                     'is_aktif' => true,
                 ]
-            ));
+            ), $tagihan2026Aktif);
 
             if ($iuran->pembayaran()->exists()) {
                 continue;
@@ -513,23 +511,22 @@ class DemoPadSeeder extends Seeder
         }
 
         // Periode 2026 - Tagihan kedua (Nonaktif) untuk histori warga
-        $tagihan2026Nonaktif = $this->syncDemoTagihanNominal(TagihanIuran::firstOrCreate(
-            [
-                'id_periode' => $periode2026->id_periode,
-                'nama_tagihan' => 'Iuran Tambahan 2026 (Nonaktif Demo)',
-            ],
+        $tagihan2026Nonaktif = $this->firstOrCreateAndSyncTagihan(
+            $periode2026->id_periode,
+            'Iuran Partisipasi Dekorasi Lingkungan 2026',
+            'Iuran Tambahan 2026 (Nonaktif Demo)',
             [
                 'nominal' => self::DEMO_IURAN_NOMINAL,
                 'jatuh_tempo' => $now->addDays(20)->toDateString(),
-                'keterangan' => 'Contoh tagihan yang dinonaktifkan panitia',
+                'keterangan' => 'Iuran tambahan yang dibatalkan sesuai hasil musyawarah warga',
                 'target' => 'Tertentu',
                 'is_aktif' => false,
                 'created_by' => $adminAkun->id_akun,
             ]
-        ));
+        );
 
         foreach ($demoWargaList as $warga) {
-            $this->syncDemoIuranNominal(Iuran::firstOrCreate(
+            $this->syncDemoIuranRecord(Iuran::firstOrCreate(
                 [
                     'id_tagihan' => $tagihan2026Nonaktif->id_tagihan,
                     'id_warga' => $warga->id_warga,
@@ -543,24 +540,59 @@ class DemoPadSeeder extends Seeder
                     'status' => 'Belum Bayar',
                     'is_aktif' => false,
                 ]
-            ));
+            ), $tagihan2026Nonaktif);
         }
     }
 
-    private function syncDemoTagihanNominal(TagihanIuran $tagihan): TagihanIuran
-    {
+    private function firstOrCreateAndSyncTagihan(
+        int $idPeriode,
+        string $namaTagihan,
+        string $legacyNamaTagihan,
+        array $attributes
+    ): TagihanIuran {
+        $tagihan = TagihanIuran::where('id_periode', $idPeriode)
+            ->whereIn('nama_tagihan', [$namaTagihan, $legacyNamaTagihan])
+            ->first();
+
+        if (!$tagihan) {
+            return TagihanIuran::create(array_merge([
+                'id_periode' => $idPeriode,
+                'nama_tagihan' => $namaTagihan,
+            ], $attributes));
+        }
+
+        $updates = [];
+        if ($tagihan->nama_tagihan !== $namaTagihan) {
+            $updates['nama_tagihan'] = $namaTagihan;
+        }
         if ((int) $tagihan->nominal !== self::DEMO_IURAN_NOMINAL) {
-            $tagihan->update(['nominal' => self::DEMO_IURAN_NOMINAL]);
+            $updates['nominal'] = self::DEMO_IURAN_NOMINAL;
+        }
+        if ($tagihan->keterangan !== $attributes['keterangan']) {
+            $updates['keterangan'] = $attributes['keterangan'];
+        }
+        if ($updates !== []) {
+            $tagihan->update($updates);
             $tagihan->refresh();
         }
 
         return $tagihan;
     }
 
-    private function syncDemoIuranNominal(Iuran $iuran): Iuran
+    private function syncDemoIuranRecord(Iuran $iuran, TagihanIuran $tagihan): Iuran
     {
+        $updates = [];
+        if ($iuran->nama_iuran !== $tagihan->nama_tagihan) {
+            $updates['nama_iuran'] = $tagihan->nama_tagihan;
+        }
+        if ($iuran->keterangan !== $tagihan->keterangan) {
+            $updates['keterangan'] = $tagihan->keterangan;
+        }
         if ((int) $iuran->nominal !== self::DEMO_IURAN_NOMINAL) {
-            $iuran->update(['nominal' => self::DEMO_IURAN_NOMINAL]);
+            $updates['nominal'] = self::DEMO_IURAN_NOMINAL;
+        }
+        if ($updates !== []) {
+            $iuran->update($updates);
             $iuran->refresh();
         }
 
@@ -594,32 +626,32 @@ class DemoPadSeeder extends Seeder
     private function seedLomba2025(Periode $periode2025, array $kategoriMap, array $demoWargaList): array
     {
         $defs = [
-            ['Balap Karung 2025 (Demo)', 'Umum', 'Individu', 20, null],
-            ['Catur Cepat 2025 (Demo)', 'Dewasa', 'Individu', 16, null],
-            ['Tarik Tambang 2025 (Demo)', 'Dewasa', 'Beregu', 4, 3],
-            ['Estafet Kelereng 2025 (Demo)', 'Anak-anak', 'Beregu', 4, 3],
+            ['Balap Karung', ['Balap Karung 2025 (Demo)', 'Balap Karung 2025'], 'Umum', 'Individu', 20, null],
+            ['Catur Cepat', ['Catur Cepat 2025 (Demo)', 'Catur Cepat 2025'], 'Dewasa', 'Individu', 16, null],
+            ['Tarik Tambang', ['Tarik Tambang 2025 (Demo)', 'Tarik Tambang 2025'], 'Dewasa', 'Beregu', 4, 3],
+            ['Estafet Kelereng', ['Estafet Kelereng 2025 (Demo)', 'Estafet Kelereng 2025'], 'Anak-anak', 'Beregu', 4, 3],
         ];
 
         $lombas = [];
-        foreach ($defs as $idx => [$nama, $kat, $jenis, $kapasitas, $batasTim]) {
-            $lomba = Lomba::firstOrCreate(
-                [
-                    'id_periode' => $periode2025->id_periode,
-                    'nama_lomba' => $nama,
-                ],
+        foreach ($defs as $idx => [$nama, $legacyNama, $kat, $jenis, $kapasitas, $batasTim]) {
+            $deskripsi = "Perlombaan {$nama} dalam rangka peringatan HUT RI ke-80 di lingkungan RW 01.";
+            $lomba = $this->firstOrCreateAndSyncLomba(
+                $periode2025->id_periode,
+                $nama,
+                $legacyNama,
                 [
                     'id_kategori' => $kategoriMap[$kat]->id_kategori,
                     'jenis_pendaftaran' => $jenis,
                     'kapasitas_peserta' => $kapasitas,
                     'batas_anggota_tim' => $batasTim,
-                    'deskripsi' => "Lomba histori {$nama} peringatan HUT RI ke-80.",
+                    'deskripsi' => $deskripsi,
                     'gambar' => null,
                     'status' => 'Selesai',
                     'is_arsip' => false,
                 ]
             );
 
-            DetailLomba::firstOrCreate(
+            $detail = DetailLomba::firstOrCreate(
                 ['id_lomba' => $lomba->id_lomba],
                 [
                     'deskripsi' => $lomba->deskripsi,
@@ -628,6 +660,9 @@ class DemoPadSeeder extends Seeder
                     'peraturan' => 'Menjunjung tinggi sportivitas',
                 ]
             );
+            if ($detail->deskripsi !== $lomba->deskripsi) {
+                $detail->update(['deskripsi' => $lomba->deskripsi]);
+            }
 
             $jadwal = JadwalLomba::firstOrCreate(
                 [
@@ -672,7 +707,7 @@ class DemoPadSeeder extends Seeder
                 );
 
                 for ($rank = 1; $rank <= 3; $rank++) {
-                    Pemenang::firstOrCreate(
+                    $pemenang = Pemenang::firstOrCreate(
                         [
                             'id_lomba' => $lomba->id_lomba,
                             'peringkat' => $rank,
@@ -684,6 +719,9 @@ class DemoPadSeeder extends Seeder
                             'keterangan' => "Juara {$rank} {$nama}",
                         ]
                     );
+                    if ($pemenang->keterangan !== "Juara {$rank} {$nama}") {
+                        $pemenang->update(['keterangan' => "Juara {$rank} {$nama}"]);
+                    }
                 }
             } else {
                 $teams = [];
@@ -724,7 +762,7 @@ class DemoPadSeeder extends Seeder
                 );
 
                 for ($rank = 1; $rank <= 3; $rank++) {
-                    Pemenang::firstOrCreate(
+                    $pemenang = Pemenang::firstOrCreate(
                         [
                             'id_lomba' => $lomba->id_lomba,
                             'peringkat' => $rank,
@@ -736,6 +774,9 @@ class DemoPadSeeder extends Seeder
                             'keterangan' => "Juara {$rank} {$nama}",
                         ]
                     );
+                    if ($pemenang->keterangan !== "Juara {$rank} {$nama}") {
+                        $pemenang->update(['keterangan' => "Juara {$rank} {$nama}"]);
+                    }
                 }
             }
 
@@ -759,37 +800,37 @@ class DemoPadSeeder extends Seeder
     ): array {
         $defs = [
             // 4 Individu
-            ['Demo Balap Karung Putra', 'Dewasa', 'Individu', 20, null, $today, 'Lapangan Timur RW 01'],
-            ['Demo Makan Kerupuk Anak', 'Anak-anak', 'Individu', 25, null, $now->addDays(2)->toDateString(), 'Halaman Balai RW 01'],
-            ['Demo Catur Warga', 'Umum', 'Individu', 16, null, $now->addDays(3)->toDateString(), 'Balai Warga RW 01'],
-            ['Demo Lari Kelereng', 'Anak-anak', 'Individu', 20, null, $now->subDay()->toDateString(), 'Lapangan Selatan RW 01'],
+            ['Balap Karung Putra', 'Demo Balap Karung Putra', 'Dewasa', 'Individu', 20, null, $today, 'Lapangan Timur RW 01'],
+            ['Makan Kerupuk Anak', 'Demo Makan Kerupuk Anak', 'Anak-anak', 'Individu', 25, null, $now->addDays(2)->toDateString(), 'Halaman Balai RW 01'],
+            ['Catur Warga', 'Demo Catur Warga', 'Umum', 'Individu', 16, null, $now->addDays(3)->toDateString(), 'Balai Warga RW 01'],
+            ['Lari Kelereng', 'Demo Lari Kelereng', 'Anak-anak', 'Individu', 20, null, $now->subDay()->toDateString(), 'Lapangan Selatan RW 01'],
             // 4 Beregu
-            ['Demo Tarik Tambang RW', 'Dewasa', 'Beregu', 4, 3, $today, 'Lapangan Utama RW 01'],
-            ['Demo Futsal Sarung', 'Dewasa', 'Beregu', 4, 3, $now->addDays(2)->toDateString(), 'Lapangan Futsal RW 01'],
-            ['Demo Estafet Air Tim', 'Umum', 'Beregu', 4, 3, $now->addDays(4)->toDateString(), 'Lapangan Utama RW 01'],
-            ['Demo Voli Terpal', 'Umum', 'Beregu', 4, 3, $now->addDays(5)->toDateString(), 'Lapangan Voli RW 01'],
+            ['Tarik Tambang Antar RT', 'Demo Tarik Tambang RW', 'Dewasa', 'Beregu', 4, 3, $today, 'Lapangan Utama RW 01'],
+            ['Futsal Sarung', 'Demo Futsal Sarung', 'Dewasa', 'Beregu', 4, 3, $now->addDays(2)->toDateString(), 'Lapangan Futsal RW 01'],
+            ['Estafet Air', 'Demo Estafet Air Tim', 'Umum', 'Beregu', 4, 3, $now->addDays(4)->toDateString(), 'Lapangan Utama RW 01'],
+            ['Voli Terpal', 'Demo Voli Terpal', 'Umum', 'Beregu', 4, 3, $now->addDays(5)->toDateString(), 'Lapangan Voli RW 01'],
         ];
 
         $lombas = [];
-        foreach ($defs as $idx => [$nama, $kat, $jenis, $kapasitas, $batasTim, $tgl, $lokasi]) {
-            $lomba = Lomba::firstOrCreate(
-                [
-                    'id_periode' => $periode2026->id_periode,
-                    'nama_lomba' => $nama,
-                ],
+        foreach ($defs as $idx => [$nama, $legacyNama, $kat, $jenis, $kapasitas, $batasTim, $tgl, $lokasi]) {
+            $deskripsi = "Perlombaan {$nama} dalam rangka Semarak HUT RI ke-81.";
+            $lomba = $this->firstOrCreateAndSyncLomba(
+                $periode2026->id_periode,
+                $nama,
+                $legacyNama,
                 [
                     'id_kategori' => $kategoriMap[$kat]->id_kategori,
                     'jenis_pendaftaran' => $jenis,
                     'kapasitas_peserta' => $kapasitas,
                     'batas_anggota_tim' => $batasTim,
-                    'deskripsi' => "Perlombaan {$nama} dalam rangka Semarak HUT RI ke-81.",
+                    'deskripsi' => $deskripsi,
                     'gambar' => null,
                     'status' => 'Dibuka',
                     'is_arsip' => false,
                 ]
             );
 
-            DetailLomba::firstOrCreate(
+            $detail = DetailLomba::firstOrCreate(
                 ['id_lomba' => $lomba->id_lomba],
                 [
                     'deskripsi' => $lomba->deskripsi,
@@ -798,6 +839,9 @@ class DemoPadSeeder extends Seeder
                     'peraturan' => 'Hadir 15 menit sebelum jadwal dan mematuhi keputusan juri',
                 ]
             );
+            if ($detail->deskripsi !== $lomba->deskripsi) {
+                $detail->update(['deskripsi' => $lomba->deskripsi]);
+            }
 
             $isToday = $tgl === $today;
             $waktuMulaiJadwal = $isToday ? $now->subMinutes(30)->format('H:i:s') : '09:00:00';
@@ -927,11 +971,10 @@ class DemoPadSeeder extends Seeder
         array $demoWargaList,
         CarbonImmutable $now
     ): void {
-        Pengumuman::firstOrCreate(
-            [
-                'id_periode' => $periode2026->id_periode,
-                'judul' => 'Draft Rundown Upacara HUT RI ke-81 (Demo)',
-            ],
+        $this->firstOrCreateAndSyncPengumuman(
+            $periode2026->id_periode,
+            'Rancangan Susunan Acara Upacara HUT RI ke-81',
+            'Draft Rundown Upacara HUT RI ke-81 (Demo)',
             [
                 'id_akun' => $adminAkun->id_akun,
                 'isi' => 'Rancangan susunan acara upacara bendera 17 Agustus 2026 tingkat RW 01.',
@@ -941,11 +984,10 @@ class DemoPadSeeder extends Seeder
             ]
         );
 
-        $pengumumanPub = Pengumuman::firstOrCreate(
-            [
-                'id_periode' => $periode2026->id_periode,
-                'judul' => 'Pembukaan Pendaftaran Lomba HUT RI ke-81 (Demo)',
-            ],
+        $pengumumanPub = $this->firstOrCreateAndSyncPengumuman(
+            $periode2026->id_periode,
+            'Pembukaan Pendaftaran Lomba HUT RI ke-81',
+            'Pembukaan Pendaftaran Lomba HUT RI ke-81 (Demo)',
             [
                 'id_akun' => $adminAkun->id_akun,
                 'isi' => 'Pendaftaran lomba kategori Anak-anak, Dewasa, dan Umum resmi dibuka untuk seluruh warga RT 01-05 RW 01.',
@@ -956,7 +998,7 @@ class DemoPadSeeder extends Seeder
         );
 
         foreach ($demoWargaList as $idx => $warga) {
-            Notifikasi::firstOrCreate(
+            $notifPengumuman = Notifikasi::firstOrCreate(
                 [
                     'id_pengumuman' => $pengumumanPub->id_pengumuman,
                     'id_warga' => $warga->id_warga,
@@ -968,8 +1010,14 @@ class DemoPadSeeder extends Seeder
                     'status_baca' => $idx % 2 === 0,
                 ]
             );
+            if ($notifPengumuman->judul !== $pengumumanPub->judul || $notifPengumuman->pesan !== $pengumumanPub->isi) {
+                $notifPengumuman->update([
+                    'judul' => $pengumumanPub->judul,
+                    'pesan' => $pengumumanPub->isi,
+                ]);
+            }
 
-            $pesanIuran = 'Tagihan Iuran Kebersihan & Lomba HUT RI 2026 sebesar Rp 75.000 telah diterbitkan.';
+            $pesanIuran = 'Tagihan Iuran Kebersihan & Lomba HUT RI ke-81 sebesar Rp 75.000 telah diterbitkan.';
             $notifIuran = Notifikasi::firstOrCreate(
                 [
                     'id_warga' => $warga->id_warga,
@@ -994,11 +1042,10 @@ class DemoPadSeeder extends Seeder
         ?Lomba $lomba2025,
         ?Lomba $lomba2026
     ): void {
-        AlbumDokumentasi::firstOrCreate(
-            [
-                'id_periode' => $periode2025->id_periode,
-                'nama_album' => 'Album Dokumentasi HUT RI ke-80 (Demo)',
-            ],
+        $this->firstOrCreateAndSyncAlbum(
+            $periode2025->id_periode,
+            'Dokumentasi Kegiatan HUT RI ke-80 RW 01',
+            'Album Dokumentasi HUT RI ke-80 (Demo)',
             [
                 'id_lomba' => $lomba2025?->id_lomba,
                 'tanggal_album' => '2025-08-17',
@@ -1006,17 +1053,101 @@ class DemoPadSeeder extends Seeder
             ]
         );
 
-        AlbumDokumentasi::firstOrCreate(
-            [
-                'id_periode' => $periode2026->id_periode,
-                'nama_album' => 'Album Dokumentasi HUT RI ke-81 (Demo)',
-            ],
+        $this->firstOrCreateAndSyncAlbum(
+            $periode2026->id_periode,
+            'Dokumentasi Kegiatan HUT RI ke-81 RW 01',
+            'Album Dokumentasi HUT RI ke-81 (Demo)',
             [
                 'id_lomba' => $lomba2026?->id_lomba,
                 'tanggal_album' => '2026-08-17',
                 'cover' => null,
             ]
         );
+    }
+
+    /**
+     * @param  string|array<int, string>  $legacyNamaLomba
+     */
+    private function firstOrCreateAndSyncLomba(
+        int $idPeriode,
+        string $namaLomba,
+        string|array $legacyNamaLomba,
+        array $attributes
+    ): Lomba {
+        $lomba = Lomba::where('id_periode', $idPeriode)
+            ->whereIn('nama_lomba', array_merge([$namaLomba], (array) $legacyNamaLomba))
+            ->first();
+
+        if (!$lomba) {
+            return Lomba::create(array_merge([
+                'id_periode' => $idPeriode,
+                'nama_lomba' => $namaLomba,
+            ], $attributes));
+        }
+
+        $updates = [];
+        if ($lomba->nama_lomba !== $namaLomba) {
+            $updates['nama_lomba'] = $namaLomba;
+        }
+        if ($lomba->deskripsi !== $attributes['deskripsi']) {
+            $updates['deskripsi'] = $attributes['deskripsi'];
+        }
+        if ($updates !== []) {
+            $lomba->update($updates);
+            $lomba->refresh();
+        }
+
+        return $lomba;
+    }
+
+    private function firstOrCreateAndSyncPengumuman(
+        int $idPeriode,
+        string $judul,
+        string $legacyJudul,
+        array $attributes
+    ): Pengumuman {
+        $pengumuman = Pengumuman::where('id_periode', $idPeriode)
+            ->whereIn('judul', [$judul, $legacyJudul])
+            ->first();
+
+        if (!$pengumuman) {
+            return Pengumuman::create(array_merge([
+                'id_periode' => $idPeriode,
+                'judul' => $judul,
+            ], $attributes));
+        }
+
+        if ($pengumuman->judul !== $judul) {
+            $pengumuman->update(['judul' => $judul]);
+            $pengumuman->refresh();
+        }
+
+        return $pengumuman;
+    }
+
+    private function firstOrCreateAndSyncAlbum(
+        int $idPeriode,
+        string $namaAlbum,
+        string $legacyNamaAlbum,
+        array $attributes
+    ): AlbumDokumentasi {
+        $album = AlbumDokumentasi::where('id_periode', $idPeriode)
+            ->whereIn('nama_album', [$namaAlbum, $legacyNamaAlbum])
+            ->first();
+
+        if (!$album) {
+            return AlbumDokumentasi::create(array_merge([
+                'id_periode' => $idPeriode,
+                'nama_album' => $namaAlbum,
+            ], $attributes));
+        }
+
+        if ($album->nama_album !== $namaAlbum) {
+            $album->update(['nama_album' => $namaAlbum]);
+            $album->refresh();
+        }
+
+        return $album;
     }
 
     private function insertPertandinganIfMissing(

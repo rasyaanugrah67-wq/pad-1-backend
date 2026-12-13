@@ -839,7 +839,14 @@ public function daftarIuranManajemen(Request $request): JsonResponse
             Rule::in(['Semua', 'Menunggu', 'Lunas', 'Belum Lunas']),
         ],
         'id_periode' => ['nullable', 'integer', 'exists:periode,id_periode'],
-        'semua_periode' => ['nullable', 'boolean'],
+        'semua_periode' => [
+            'nullable',
+            function (string $attribute, mixed $value, \Closure $fail): void {
+                if (filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === null) {
+                    $fail("Parameter {$attribute} harus bernilai boolean (true/false/1/0).");
+                }
+            },
+        ],
         'sort' => [
             'nullable',
             Rule::in(self::SORT_OPTIONS),
