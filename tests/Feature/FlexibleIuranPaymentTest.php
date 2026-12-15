@@ -523,4 +523,173 @@ class FlexibleIuranPaymentTest extends TestCase
             ->assertJsonPath('data.data.0.nominal_dibayar', '75000.00')
             ->assertJsonPath('data.data.0.kelebihan_bayar', '0.00');
     }
+
+    public function test_10_manajemen_iuran_accepts_boolean_query_strings_and_returns_json_on_422_without_accept_json(): void
+    {
+        $periodeLama = Periode::create([
+            'tahun' => 2096,
+            'nama_kegiatan' => 'HUT RI Ke-80 Lama',
+            'tanggal_mulai' => '2025-08-01',
+            'tanggal_selesai' => '2025-08-31',
+            'status' => 'Selesai',
+        ]);
+        $tagihanLama = TagihanIuran::create([
+            'id_periode' => $periodeLama->id_periode,
+            'nama_tagihan' => 'Iuran Periode Lama',
+            'nominal' => 75000,
+            'jatuh_tempo' => '2025-08-10',
+            'target' => 'Tertentu',
+            'is_aktif' => false,
+            'created_by' => $this->adminAkun->id_akun,
+        ]);
+
+        $iuranAktif = $this->createIuranForWarga();
+        Pembayaran::create([
+            'id_iuran' => $iuranAktif->id_iuran,
+            'tanggal_bayar' => now(),
+            'nominal' => 100000,
+            'nominal_tagihan' => 75000,
+            'kelebihan_bayar' => 25000,
+            'nominal_sumbangan' => 25000,
+            'metode' => 'QRIS',
+            'status_verifikasi' => 'Diterima',
+        ]);
+        $iuranAktif->update(['status' => 'Sudah Bayar']);
+
+        $iuranLama = Iuran::create([
+            'id_tagihan' => $tagihanLama->id_tagihan,
+            'id_warga' => $this->warga->id_warga,
+            'id_periode' => $periodeLama->id_periode,
+            'nama_iuran' => $tagihanLama->nama_tagihan,
+            'nominal' => 75000,
+            'jatuh_tempo' => '2025-08-10',
+            'status' => 'Belum Bayar',
+            'is_aktif' => false,
+        ]);
+
+        Sanctum::actingAs($this->adminAkun);
+
+        // 1. semua_periode=false berhasil & hanya mengembalikan periode aktif + rincian pembayaran fleksibel.
+        $this->getJson('/api/manajemen/iuran?status=Semua&semua_periode=false&sort=terbaru&per_page=10')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.data')
+            ->assertJsonPath('data.data.0.id_iuran', $iuranAktif->id_iuran)
+            ->assertJsonPath('data.data.0.nominal_tagihan', '75000.00')
+            ->assertJsonPath('data.data.0.nominal_dibayar', '100000.00')
+            ->assertJsonPath('data.data.0.kelebihan_bayar', '25000.00')
+            ->assertJsonPath('data.data.0.nominal_sumbangan', '25000.00');
+
+        // 2. semua_periode=true berhasil & mengembalikan iuran lintas periode.
+        $this->getJson('/api/manajemen/iuran?status=Semua&semua_periode=true&sort=terbaru&per_page=10')
+            ->assertOk()
+            ->assertJsonFragment(['id_iuran' => $iuranAktif->id_iuran])
+            ->assertJsonFragment(['id_iuran' => $iuranLama->id_iuran]);
+
+        // 3. Validasi gagal tanpa header Accept: application/json tetap mengembalikan JSON HTTP 422 (bukan HTML).
+        $invalidResponse = $this->get('/api/manajemen/iuran?semua_periode=bukan_boolean', [
+            'Accept' => 'text/html',
+        ]);
+        $invalidResponse->assertStatus(422)
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonStructure(['message', 'errors' => ['semua_periode']]);
+
+        // 4. Query boolean pada /api/manajemen/tagihan?is_aktif=false juga bekerja akurat.
+        $this->getJson('/api/manajemen/tagihan?is_aktif=false&id_periode=' . $periodeLama->id_periode)
+            ->assertOk()
+            ->assertJsonPath('data.data.0.id_tagihan', $tagihanLama->id_tagihan);
+    }
+
+    public function test_11_transparansi_returns_flexible_payment_fields_for_normal_overpayment_and_unpaid(): void
+    {
+        $warga3 = Warga::create([
+            'id_rt' => $this->warga->id_rt,
+            'nik' => '9700000000000005',
+            'nama' => 'Warga Transparansi Normal',
+            'jenis_kelamin' => 'L',
+            'status' => 'Aktif',
+        ]);
+
+        // 1. Pembayaran normal (20.000)
+        $iuranNormal = $this->createIuranForWarga($warga3, 20000);
+        $waktuNormal = now()->subDays(2);
+        Pembayaran::create([
+            'id_iuran' => $iuranNormal->id_iuran,
+            'tanggal_bayar' => $waktuNormal,
+            'nominal' => 20000,
+            'nominal_tagihan' => 20000,
+            'kelebihan_bayar' => 0,
+            'nominal_sumbangan' => 0,
+            'metode' => 'Transfer BCA',
+            'status_verifikasi' => 'Diterima',
+        ]);
+        $iuranNormal->update(['status' => 'Sudah Bayar']);
+
+        // 2. Pembayaran berlebih (20.000 -> 50.000, sumbangan 30.000) setelah sebelumnya sempat Ditolak
+        $iuranLebih = $this->createIuranForWarga($this->warga, 20000);
+        Pembayaran::create([
+            'id_iuran' => $iuranLebih->id_iuran,
+            'tanggal_bayar' => now()->subDays(3),
+            'nominal' => 20000,
+            'nominal_tagihan' => 20000,
+            'kelebihan_bayar' => 0,
+            'nominal_sumbangan' => 0,
+            'metode' => 'Transfer BRI',
+            'status_verifikasi' => 'Ditolak',
+        ]);
+        Pembayaran::create([
+            'id_iuran' => $iuranLebih->id_iuran,
+            'tanggal_bayar' => now()->subDay(),
+            'nominal' => 50000,
+            'nominal_tagihan' => 20000,
+            'kelebihan_bayar' => 30000,
+            'nominal_sumbangan' => 30000,
+            'metode' => 'QRIS',
+            'status_verifikasi' => 'Diterima',
+        ]);
+        $iuranLebih->update(['status' => 'Sudah Bayar']);
+
+        // 3. Belum bayar
+        $iuranBelumBayar = $this->createIuranForWarga($this->otherWargaAkun->warga, 20000);
+
+        $response = $this->getJson('/api/warga/iuran/transparansi?id_periode=' . $this->periode->id_periode . '&per_page=10')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data' => ['current_page', 'data', 'per_page', 'total'],
+            ]);
+
+        $items = collect($response->json('data.data'))->keyBy('id_iuran');
+
+        // Normal
+        $this->assertSame('20000.00', $items[$iuranNormal->id_iuran]['nominal_tagihan']);
+        $this->assertSame('20000.00', $items[$iuranNormal->id_iuran]['nominal_dibayar']);
+        $this->assertSame('0.00', $items[$iuranNormal->id_iuran]['kelebihan_bayar']);
+        $this->assertSame('0.00', $items[$iuranNormal->id_iuran]['nominal_sumbangan']);
+        $this->assertSame('Diterima', $items[$iuranNormal->id_iuran]['status_verifikasi']);
+        $this->assertSame('Transfer BCA', $items[$iuranNormal->id_iuran]['metode']);
+        $this->assertSame('Lunas', $items[$iuranNormal->id_iuran]['status']);
+        $this->assertNotNull($items[$iuranNormal->id_iuran]['waktu_pembayaran']);
+
+        // Lebih
+        $this->assertSame('20000.00', $items[$iuranLebih->id_iuran]['nominal_tagihan']);
+        $this->assertSame('50000.00', $items[$iuranLebih->id_iuran]['nominal_dibayar']);
+        $this->assertSame('30000.00', $items[$iuranLebih->id_iuran]['kelebihan_bayar']);
+        $this->assertSame('30000.00', $items[$iuranLebih->id_iuran]['nominal_sumbangan']);
+        $this->assertSame('Diterima', $items[$iuranLebih->id_iuran]['status_verifikasi']);
+        $this->assertSame('QRIS', $items[$iuranLebih->id_iuran]['metode']);
+        $this->assertSame('Lunas', $items[$iuranLebih->id_iuran]['status']);
+        $this->assertNotNull($items[$iuranLebih->id_iuran]['waktu_pembayaran']);
+
+        // Belum bayar
+        $this->assertSame('20000.00', $items[$iuranBelumBayar->id_iuran]['nominal_tagihan']);
+        $this->assertNull($items[$iuranBelumBayar->id_iuran]['nominal_dibayar']);
+        $this->assertSame('0.00', $items[$iuranBelumBayar->id_iuran]['kelebihan_bayar']);
+        $this->assertSame('0.00', $items[$iuranBelumBayar->id_iuran]['nominal_sumbangan']);
+        $this->assertNull($items[$iuranBelumBayar->id_iuran]['status_verifikasi']);
+        $this->assertNull($items[$iuranBelumBayar->id_iuran]['metode']);
+        $this->assertNull($items[$iuranBelumBayar->id_iuran]['waktu_pembayaran']);
+        $this->assertSame('Belum Lunas', $items[$iuranBelumBayar->id_iuran]['status']);
+    }
 }

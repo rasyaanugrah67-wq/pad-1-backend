@@ -688,7 +688,8 @@ class IuranController extends Controller
             'warga:id_warga,nama',
             'periode:id_periode,tahun,nama_kegiatan',
             'pembayaran' => function ($q) {
-                $q->orderByDesc('created_at');
+                $q->orderByDesc('tanggal_bayar')
+                    ->orderByDesc('id_pembayaran');
             },
         ]);
 
@@ -714,6 +715,10 @@ class IuranController extends Controller
 
         $data->getCollection()->transform(function ($iuran) {
             $pembayaranTerakhir = $iuran->pembayaran->first();
+            $pembayaranDiterima = $iuran->pembayaran->firstWhere('status_verifikasi', 'Diterima');
+            $pembayaranAcuan = ($iuran->status === 'Sudah Bayar' && $pembayaranDiterima)
+                ? $pembayaranDiterima
+                : $pembayaranTerakhir;
 
             if ($iuran->status === 'Sudah Bayar') {
                 $statusTampilan = 'Lunas';
@@ -736,10 +741,18 @@ class IuranController extends Controller
                 ] : null,
                 'nama_kepala_keluarga' => $iuran->warga?->nama,
                 'nominal' => $iuran->nominal,
+                'nominal_tagihan' => $pembayaranAcuan
+                    ? ($pembayaranAcuan->nominal_tagihan > 0 ? $pembayaranAcuan->nominal_tagihan : $iuran->nominal)
+                    : $iuran->nominal,
+                'nominal_dibayar' => $pembayaranAcuan?->nominal,
+                'kelebihan_bayar' => $pembayaranAcuan?->kelebihan_bayar ?? '0.00',
+                'nominal_sumbangan' => ($pembayaranAcuan && $pembayaranAcuan->status_verifikasi === 'Diterima')
+                    ? $pembayaranAcuan->nominal_sumbangan
+                    : '0.00',
                 'status' => $statusTampilan,
-                'waktu_pembayaran' => $pembayaranTerakhir
-                    ? $pembayaranTerakhir->tanggal_bayar
-                    : null,
+                'status_verifikasi' => $pembayaranAcuan?->status_verifikasi,
+                'metode' => $pembayaranAcuan?->metode,
+                'waktu_pembayaran' => $pembayaranAcuan?->tanggal_bayar,
             ];
         });
 
@@ -1240,10 +1253,19 @@ public function daftarIuranManajemen(Request $request): JsonResponse
         $iuran = $txResult['iuran'];
 
         // Kirim WhatsApp konfirmasi hanya setelah transaksi DB berhasil commit dan keputusan Diterima.
+        $whatsappStatus = null;
         if ($keputusan === 'Diterima') {
             try {
-                $this->paymentConfirmationWhatsApp->sendForApprovedPayment($pembayaran);
+                $dispatch = $this->paymentConfirmationWhatsApp->sendForApprovedPayment($pembayaran);
+                $whatsappStatus = [
+                    'state' => $dispatch['action'],
+                    'reason' => $dispatch['reason'] ?? null,
+                ];
             } catch (Throwable $exception) {
+                $whatsappStatus = [
+                    'state' => 'failed',
+                    'reason' => 'unexpected_exception',
+                ];
                 Log::error('Unexpected error while triggering payment confirmation WhatsApp.', [
                     'id_pembayaran' => $pembayaran->id_pembayaran,
                     'exception' => $exception::class,
@@ -1268,6 +1290,7 @@ public function daftarIuranManajemen(Request $request): JsonResponse
                 'diverifikasi_oleh' => $idAkun,
                 'tanggal_verifikasi' => $pembayaran->tanggal_verifikasi,
             ],
+            'whatsapp_status' => $whatsappStatus,
         ]);
     }
 
