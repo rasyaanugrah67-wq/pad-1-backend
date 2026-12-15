@@ -289,19 +289,20 @@ class WhatsAppDeliveryLoggingTest extends TestCase
             ->assertJsonPath('whatsapp_status.state', 'failed')
             ->assertJsonPath('whatsapp_status.reason', 'invalid token');
 
-        // 3. skipped (integrasi nonaktif)
-        $this->configureWhatsApp(['enabled' => false]);
+        // 3. skipped karena nomor WhatsApp kosong; warga tetap dibuat.
+        $this->configureWhatsApp();
         Http::fake();
         $this->postJson('/api/admin/warga', [
             'id_rt' => $this->rt->id_rt,
             'nik' => '9600000000000903',
             'nama' => 'Warga Status Skipped',
-            'no_hp' => '081234560903',
             'jenis_kelamin' => 'L',
         ])->assertCreated()
             ->assertJsonPath('success', true)
             ->assertJsonPath('whatsapp_status.state', 'skipped')
-            ->assertJsonPath('whatsapp_status.reason', 'disabled');
+            ->assertJsonPath('whatsapp_status.reason', 'empty_phone_number');
+
+        Http::assertNothingSent();
     }
 
     public function test_verifikasi_pembayaran_returns_whatsapp_status_for_queued_failed_and_skipped(): void
