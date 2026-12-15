@@ -158,10 +158,23 @@ class WargaController extends Controller
 
         // Kirim informasi akun via WhatsApp hanya setelah transaksi DB berhasil.
         // Password teks biasa hanya digunakan sementara untuk pengiriman WhatsApp dan tidak disimpan di log.
+        $whatsappStatus = [
+            'state' => 'skipped',
+            'reason' => 'empty_phone_number',
+        ];
+
         if (!empty($result['warga']->no_hp)) {
             try {
-                $this->accountCreatedWhatsApp->sendForNewAccount($result['akun'], $passwordAwal);
+                $dispatch = $this->accountCreatedWhatsApp->sendForNewAccount($result['akun'], $passwordAwal);
+                $whatsappStatus = [
+                    'state' => $dispatch['action'],
+                    'reason' => $dispatch['reason'] ?? null,
+                ];
             } catch (Throwable $exception) {
+                $whatsappStatus = [
+                    'state' => 'failed',
+                    'reason' => 'unexpected_exception',
+                ];
                 Log::error('Unexpected error while dispatching WhatsApp account notification.', [
                     'id_warga' => $result['warga']->id_warga,
                     'exception' => $exception::class,
@@ -181,6 +194,7 @@ class WargaController extends Controller
                     'status' => $result['akun']->status,
                 ],
             ],
+            'whatsapp_status' => $whatsappStatus,
         ], 201);
     }
 
