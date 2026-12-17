@@ -14,8 +14,9 @@ class UmumController extends Controller
     /**
      * @OA\Get(
      *     path="/api/jadwal",
+     *     security={},
      *     operationId="getJadwalUmum",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Mengambil jadwal lomba publik",
      *     @OA\Parameter(name="tanggal", in="query", required=false, @OA\Schema(type="string", format="date", example="2026-08-17")),
      *     @OA\Parameter(name="id_lomba", in="query", required=false, @OA\Schema(type="integer", example=1)),
@@ -57,8 +58,9 @@ class UmumController extends Controller
     /**
      * @OA\Get(
      *     path="/api/pengumuman",
+     *     security={},
      *     operationId="getPengumumanUmum",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Mengambil pengumuman publik",
      *     @OA\Parameter(name="search", in="query", required=false, @OA\Schema(type="string", example="Jadwal")),
      *     @OA\Parameter(name="per_page", in="query", required=false, @OA\Schema(type="integer", minimum=1, maximum=50, example=10)),

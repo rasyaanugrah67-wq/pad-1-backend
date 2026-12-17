@@ -15,9 +15,10 @@ class AuthController extends Controller
     /**
      * @OA\Post(
      *     path="/api/auth/login",
+     *     security={},
      *     summary="Login pengguna",
      *     description="Login menggunakan username dan password untuk mendapatkan token Sanctum.",
-     *     tags={"Authentication"},
+     *     tags={"Auth & Akun"},
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
@@ -102,8 +103,8 @@ class AuthController extends Controller
      *     path="/api/auth/logout",
      *     summary="Logout pengguna",
      *     description="Menghapus token Sanctum yang sedang digunakan.",
-     *     tags={"Authentication"},
-     *     security={{"sanctum":{}}},
+     *     tags={"Auth & Akun"},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(response=200, description="Logout berhasil"),
      *     @OA\Response(response=401, description="Unauthenticated")
      * )
@@ -125,8 +126,8 @@ class AuthController extends Controller
      *     path="/api/auth/me",
      *     summary="Mengambil data pengguna yang sedang login",
      *     description="Mengambil informasi akun dan profil warga berdasarkan token Sanctum.",
-     *     tags={"Authentication"},
-     *     security={{"sanctum":{}}},
+     *     tags={"Auth & Akun"},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(response=200, description="Data pengguna berhasil diambil"),
      *     @OA\Response(response=401, description="Unauthenticated")
      * )

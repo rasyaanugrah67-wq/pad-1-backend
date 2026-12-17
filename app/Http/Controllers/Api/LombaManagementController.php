@@ -668,10 +668,10 @@ public function destroy($id_lomba): JsonResponse
      * @OA\Get(
      *     path="/api/lomba/manage/arsip",
      *     operationId="getDaftarLombaArsip",
-     *     tags={"Manajemen Lomba"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Mengambil daftar lomba arsip",
      *     description="Menampilkan hanya lomba yang sudah diarsipkan. Hanya dapat diakses oleh Admin dan Panitia. Mendukung pencarian dan pagination.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="search",
      *         in="query",
@@ -857,10 +857,10 @@ public function destroy($id_lomba): JsonResponse
      * @OA\Patch(
      *     path="/api/lomba/manage/{id_lomba}/arsip",
      *     operationId="arsipLomba",
-     *     tags={"Manajemen Lomba"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Mengarsipkan lomba",
      *     description="Memindahkan lomba dari daftar aktif ke daftar arsip tanpa menghapus data pendaftaran, tim, jadwal, atau relasi lainnya. Hanya untuk Admin dan Panitia.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_lomba",
      *         in="path",
@@ -927,10 +927,10 @@ public function destroy($id_lomba): JsonResponse
      * @OA\Patch(
      *     path="/api/lomba/manage/{id_lomba}/pulihkan",
      *     operationId="pulihkanLomba",
-     *     tags={"Manajemen Lomba"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Memulihkan lomba dari arsip",
      *     description="Mengembalikan lomba dari daftar arsip ke daftar lomba aktif dengan seluruh relasi data tetap utuh. Hanya untuk Admin dan Panitia.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_lomba",
      *         in="path",
@@ -997,10 +997,10 @@ public function destroy($id_lomba): JsonResponse
      * @OA\Patch(
      *     path="/api/lomba/manage/{id_lomba}/tutup-pendaftaran",
      *     operationId="tutupPendaftaranLomba",
-     *     tags={"Manajemen Lomba"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Menutup pendaftaran lomba dan menjalankan pemerataan tim beregu",
      *     description="Mengubah status lomba menjadi Selesai agar pendaftaran resmi ditutup. Untuk lomba beregu, sistem otomatis menjalankan pemerataan peserta yang masih menunggu tim (minimal 3 orang per tim).",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_lomba",
      *         in="path",
@@ -1061,10 +1061,10 @@ public function destroy($id_lomba): JsonResponse
      * @OA\Post(
      *     path="/api/lomba/manage/{id_lomba}/pemerataan-tim",
      *     operationId="pemerataanTimLombaBeregu",
-     *     tags={"Manajemen Lomba"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Menjalankan pemerataan sisa peserta lomba beregu (idempotent)",
      *     description="Hanya dapat dijalankan setelah pendaftaran lomba beregu ditutup (status Selesai).",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_lomba",
      *         in="path",

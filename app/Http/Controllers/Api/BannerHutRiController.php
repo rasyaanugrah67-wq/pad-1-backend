@@ -23,8 +23,9 @@ class BannerHutRiController extends Controller
      *
      * @OA\Get(
      *     path="/api/banner-hut-ri/aktif",
+     *     security={},
      *     operationId="getBannerHutRiAktif",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Melihat banner HUT RI yang sedang aktif (Publik)",
      *     description="Mengambil satu banner HUT RI yang berstatus Aktif untuk ditampilkan pada halaman Beranda. Dapat diakses publik tanpa login.",
      *     @OA\Response(
@@ -57,10 +58,10 @@ class BannerHutRiController extends Controller
      * @OA\Get(
      *     path="/api/admin/banner-hut-ri",
      *     operationId="getDaftarBannerHutRi",
-     *     tags={"Admin - Banner HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menampilkan daftar banner HUT RI",
      *     description="Mengambil seluruh data banner HUT RI, diurutkan dari tahun terbaru. Hanya dapat diakses oleh Admin.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="search",
      *         in="query",
@@ -143,10 +144,10 @@ class BannerHutRiController extends Controller
      * @OA\Post(
      *     path="/api/admin/banner-hut-ri",
      *     operationId="storeBannerHutRi",
-     *     tags={"Admin - Banner HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menambahkan banner HUT RI baru",
      *     description="Admin menambahkan banner HUT RI. Dapat mengunggah file gambar ke Cloudinary folder pad/banner-hut-ri dan/atau menautkan id_logo dari Logo HUT RI serta id_periode terkait.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\MediaType(
@@ -249,9 +250,9 @@ class BannerHutRiController extends Controller
      * @OA\Get(
      *     path="/api/admin/banner-hut-ri/{id}",
      *     operationId="showBannerHutRi",
-     *     tags={"Admin - Banner HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menampilkan detail banner HUT RI",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Detail banner HUT RI berhasil diambil"),
      *     @OA\Response(response=401, description="Belum login"),
@@ -286,10 +287,10 @@ class BannerHutRiController extends Controller
      * @OA\Put(
      *     path="/api/admin/banner-hut-ri/{id}",
      *     operationId="updateBannerHutRi",
-     *     tags={"Admin - Banner HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengubah konten banner HUT RI (PUT)",
      *     description="Admin dapat mengubah judul, deskripsi, tanggal_pelaksanaan, tahun, id_periode, id_logo, status, maupun gambar banner.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
      *     @OA\RequestBody(
      *         required=false,
@@ -318,10 +319,10 @@ class BannerHutRiController extends Controller
      * @OA\Post(
      *     path="/api/admin/banner-hut-ri/{id}",
      *     operationId="updateBannerHutRiPost",
-     *     tags={"Admin - Banner HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengubah konten dan upload gambar banner HUT RI (POST multipart/form-data)",
      *     description="Alternatif POST multipart/form-data untuk memperbarui data dan mengunggah file gambar banner agar kompatibel dengan parsing file PHP.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
      *     @OA\RequestBody(
      *         required=false,
@@ -448,10 +449,10 @@ class BannerHutRiController extends Controller
      * @OA\Patch(
      *     path="/api/admin/banner-hut-ri/{id}/aktif",
      *     operationId="activateBannerHutRi",
-     *     tags={"Admin - Banner HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengaktifkan banner HUT RI",
      *     description="Mengubah status banner terpilih menjadi Aktif dan otomatis menonaktifkan banner aktif sebelumnya.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=2)),
      *     @OA\Response(response=200, description="Banner HUT RI berhasil diaktifkan"),
      *     @OA\Response(response=401, description="Belum login"),
@@ -494,10 +495,10 @@ class BannerHutRiController extends Controller
      * @OA\Delete(
      *     path="/api/admin/banner-hut-ri/{id}",
      *     operationId="destroyBannerHutRi",
-     *     tags={"Admin - Banner HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menghapus banner HUT RI",
      *     description="Menghapus banner HUT RI yang berstatus Nonaktif. Banner yang sedang Aktif tidak dapat dihapus sebelum banner lain diaktifkan.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Banner HUT RI berhasil dihapus"),
      *     @OA\Response(response=401, description="Belum login"),

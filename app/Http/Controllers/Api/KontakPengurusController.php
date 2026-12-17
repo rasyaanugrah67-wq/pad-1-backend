@@ -11,9 +11,9 @@ class KontakPengurusController extends Controller
     /**
      * @OA\Get(
      *     path="/api/warga/kontak-pengurus",
-     *     tags={"Warga - Profil"},
+     *     tags={"Publik & Beranda"},
      *     summary="Mengambil kontak Ketua RT dan RW warga yang login",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Kontak pengurus berhasil ditampilkan",

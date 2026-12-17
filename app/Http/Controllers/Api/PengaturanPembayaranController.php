@@ -19,10 +19,10 @@ class PengaturanPembayaranController extends Controller
      * @OA\Get(
      *     path="/api/pengaturan-pembayaran",
      *     operationId="getPengaturanPembayaran",
-     *     tags={"Pengaturan Pembayaran"},
+     *     tags={"Warga - Iuran & Transparansi"},
      *     summary="Melihat pengaturan pembayaran",
      *     description="Mengambil informasi rekening bank dan QRIS untuk pembayaran iuran.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Pengaturan pembayaran berhasil diambil",
@@ -62,10 +62,10 @@ class PengaturanPembayaranController extends Controller
      * @OA\Post(
      *     path="/api/pengaturan-pembayaran",
      *     operationId="updatePengaturanPembayaranPost",
-     *     tags={"Pengaturan Pembayaran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Mengubah pengaturan pembayaran dan upload QRIS (POST multipart/form-data)",
      *     description="Admin atau Panitia dapat mengubah informasi rekening bank dan mengunggah gambar QRIS. Direkomendasikan menggunakan HTTP POST multipart/form-data agar upload file terbaca dengan baik oleh server.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=false,
      *         @OA\MediaType(
@@ -109,10 +109,10 @@ class PengaturanPembayaranController extends Controller
      * @OA\Put(
      *     path="/api/pengaturan-pembayaran",
      *     operationId="updatePengaturanPembayaran",
-     *     tags={"Pengaturan Pembayaran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Mengubah pengaturan pembayaran (PUT)",
      *     description="Admin atau Panitia dapat mengubah informasi rekening bank. Jika menyertakan file pada PUT, gunakan method spoofing _method=PUT atau gunakan POST.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=false,
      *         @OA\MediaType(

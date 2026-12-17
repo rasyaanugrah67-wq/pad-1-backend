@@ -13,9 +13,9 @@ class RwController extends Controller
     /**
      * @OA\Get(
      *     path="/api/admin/rw",
-     *     tags={"Admin - Data RW"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menampilkan daftar RW",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(response=200, description="Daftar RW berhasil ditampilkan"),
      *     @OA\Response(response=401, description="Unauthenticated"),
      *     @OA\Response(response=403, description="Akses ditolak (Hanya Admin)")
@@ -38,9 +38,9 @@ class RwController extends Controller
     /**
      * @OA\Post(
      *     path="/api/admin/rw",
-     *     tags={"Admin - Data RW"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menambahkan data RW",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
@@ -83,9 +83,9 @@ class RwController extends Controller
     /**
      * @OA\Get(
      *     path="/api/admin/rw/{rw}",
-     *     tags={"Admin - Data RW"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menampilkan detail RW",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="rw", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Detail RW berhasil ditampilkan"),
      *     @OA\Response(response=401, description="Unauthenticated"),
@@ -108,9 +108,9 @@ class RwController extends Controller
     /**
      * @OA\Put(
      *     path="/api/admin/rw/{rw}",
-     *     tags={"Admin - Data RW"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengubah data RW (PUT)",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="rw", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\RequestBody(
      *         required=true,
@@ -129,9 +129,9 @@ class RwController extends Controller
      * )
      * @OA\Patch(
      *     path="/api/admin/rw/{rw}",
-     *     tags={"Admin - Data RW"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengubah data RW (PATCH)",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="rw", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\RequestBody(
      *         required=true,
@@ -176,9 +176,9 @@ class RwController extends Controller
     /**
      * @OA\Delete(
      *     path="/api/admin/rw/{rw}",
-     *     tags={"Admin - Data RW"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menghapus data RW",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="rw", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="RW berhasil dihapus"),
      *     @OA\Response(response=401, description="Unauthenticated"),

@@ -1,8 +1,12 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "PAD - Website Perlombaan 17 Agustus API",
-        "description": "Dokumentasi REST API Website Perlombaan 17 Agustus tingkat RT/RW.",
+        "title": "PAD API",
+        "description": "REST API Laravel untuk autentikasi, data warga, iuran, pembayaran, perlombaan, pendaftaran, pertandingan, dokumentasi, dan notifikasi WhatsApp pada sistem PAD tingkat RT/RW.",
+        "contact": {
+            "name": "Tim Backend PAD",
+            "url": "https://github.com/rasyaanugrah67-wq/pad-1-backend"
+        },
         "version": "1.0.0"
     },
     "servers": [
@@ -19,7 +23,7 @@
         "/api/admin/akun": {
             "get": {
                 "tags": [
-                    "Admin - Manajemen Akun"
+                    "Auth & Akun"
                 ],
                 "summary": "Menampilkan daftar akun",
                 "description": "Menampilkan daftar akun untuk Admin.",
@@ -83,7 +87,7 @@
         "/api/admin/akun/{id_akun}": {
             "get": {
                 "tags": [
-                    "Admin - Manajemen Akun"
+                    "Auth & Akun"
                 ],
                 "summary": "Menampilkan detail akun",
                 "description": "Menampilkan detail akun.",
@@ -116,7 +120,7 @@
         "/api/admin/akun/{id_akun}/role": {
             "patch": {
                 "tags": [
-                    "Admin - Manajemen Akun"
+                    "Auth & Akun"
                 ],
                 "summary": "Mengubah role akun",
                 "description": "Mengubah role akun.",
@@ -168,7 +172,7 @@
         "/api/admin/akun/{id_akun}/status": {
             "patch": {
                 "tags": [
-                    "Admin - Manajemen Akun"
+                    "Auth & Akun"
                 ],
                 "summary": "Mengubah status akun",
                 "description": "Mengubah status akun.",
@@ -224,7 +228,7 @@
         "/api/auth/login": {
             "post": {
                 "tags": [
-                    "Authentication"
+                    "Auth & Akun"
                 ],
                 "summary": "Login pengguna",
                 "description": "Login menggunakan username dan password untuk mendapatkan token Sanctum.",
@@ -267,13 +271,14 @@
                     "422": {
                         "description": "Validasi gagal"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/auth/logout": {
             "post": {
                 "tags": [
-                    "Authentication"
+                    "Auth & Akun"
                 ],
                 "summary": "Logout pengguna",
                 "description": "Menghapus token Sanctum yang sedang digunakan.",
@@ -288,7 +293,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -296,7 +301,7 @@
         "/api/auth/me": {
             "get": {
                 "tags": [
-                    "Authentication"
+                    "Auth & Akun"
                 ],
                 "summary": "Mengambil data pengguna yang sedang login",
                 "description": "Mengambil informasi akun dan profil warga berdasarkan token Sanctum.",
@@ -311,7 +316,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -319,7 +324,7 @@
         "/api/banner-hut-ri/aktif": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Melihat banner HUT RI yang sedang aktif (Publik)",
                 "description": "Mengambil satu banner HUT RI yang berstatus Aktif untuk ditampilkan pada halaman Beranda. Dapat diakses publik tanpa login.",
@@ -349,13 +354,14 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/admin/banner-hut-ri": {
             "get": {
                 "tags": [
-                    "Admin - Banner HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan daftar banner HUT RI",
                 "description": "Mengambil seluruh data banner HUT RI, diurutkan dari tahun terbaru. Hanya dapat diakses oleh Admin.",
@@ -431,13 +437,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Admin - Banner HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menambahkan banner HUT RI baru",
                 "description": "Admin menambahkan banner HUT RI. Dapat mengunggah file gambar ke Cloudinary folder pad/banner-hut-ri dan/atau menautkan id_logo dari Logo HUT RI serta id_periode terkait.",
@@ -521,7 +527,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -529,7 +535,7 @@
         "/api/admin/banner-hut-ri/{id}": {
             "get": {
                 "tags": [
-                    "Admin - Banner HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan detail banner HUT RI",
                 "description": "Menampilkan detail satu banner HUT RI.",
@@ -561,13 +567,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Admin - Banner HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah konten banner HUT RI (PUT)",
                 "description": "Admin dapat mengubah judul, deskripsi, tanggal_pelaksanaan, tahun, id_periode, id_logo, status, maupun gambar banner.",
@@ -654,13 +660,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Admin - Banner HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah konten dan upload gambar banner HUT RI (POST multipart/form-data)",
                 "description": "Alternatif POST multipart/form-data untuk memperbarui data dan mengunggah file gambar banner agar kompatibel dengan parsing file PHP.",
@@ -746,13 +752,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "delete": {
                 "tags": [
-                    "Admin - Banner HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menghapus banner HUT RI",
                 "description": "Menghapus banner HUT RI yang berstatus Nonaktif. Banner yang sedang Aktif tidak dapat dihapus sebelum banner lain diaktifkan.",
@@ -787,7 +793,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -795,7 +801,7 @@
         "/api/admin/banner-hut-ri/{id}/aktif": {
             "patch": {
                 "tags": [
-                    "Admin - Banner HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengaktifkan banner HUT RI",
                 "description": "Mengubah status banner terpilih menjadi Aktif dan otomatis menonaktifkan banner aktif sebelumnya.",
@@ -827,7 +833,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -835,7 +841,7 @@
         "/api/beranda": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Menampilkan data beranda publik",
                 "description": "Mengambil banner, jadwal lomba, pengumuman terbaru, dan pertandingan yang sedang berlangsung untuk guest.",
@@ -1028,13 +1034,14 @@
                     "422": {
                         "description": "Format tanggal tidak valid"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/dashboard": {
             "get": {
                 "tags": [
-                    "Dashboard"
+                    "Manajemen - Dashboard & Pertandingan"
                 ],
                 "summary": "Mengambil ringkasan dashboard Admin dan Panitia",
                 "description": "Mengembalikan ringkasan periode aktif, pertandingan yang sedang berlangsung, dan agenda pada tanggal yang dipilih.",
@@ -1211,7 +1218,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1219,7 +1226,7 @@
         "/api/admin/dashboard": {
             "get": {
                 "tags": [
-                    "Dashboard"
+                    "Manajemen - Dashboard & Pertandingan"
                 ],
                 "summary": "Dashboard Admin",
                 "description": "Dashboard Admin (compatibility route).",
@@ -1237,7 +1244,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1245,7 +1252,7 @@
         "/api/panitia/dashboard": {
             "get": {
                 "tags": [
-                    "Dashboard"
+                    "Manajemen - Dashboard & Pertandingan"
                 ],
                 "summary": "Dashboard Panitia",
                 "description": "Dashboard Panitia (compatibility route).",
@@ -1263,7 +1270,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1271,7 +1278,7 @@
         "/api/warga/dashboard": {
             "get": {
                 "tags": [
-                    "Dashboard Warga"
+                    "Manajemen - Dashboard & Pertandingan"
                 ],
                 "summary": "Mengakses dashboard Warga",
                 "description": "Dashboard warga tetap terpisah dari dashboard pengelola.",
@@ -1289,7 +1296,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1297,7 +1304,7 @@
         "/api/dokumentasi": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Mengambil daftar album dokumentasi publik",
                 "description": "Daftar album dokumentasi yang dapat diakses tanpa login.",
@@ -1364,11 +1371,16 @@
                     "422": {
                         "description": "Parameter filter tidak valid"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
-                    "Dokumentasi"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Membuat album dokumentasi baru",
                 "description": "Hanya dapat diakses oleh Admin dan Panitia. Menggunakan multipart/form-data jika menyertakan cover.",
@@ -1446,7 +1458,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1454,7 +1466,7 @@
         "/api/dokumentasi/{id_album}": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Mengambil detail album dokumentasi publik",
                 "description": "Detail album dan media dokumentasi yang dapat diakses tanpa login.",
@@ -1498,14 +1510,19 @@
                     "404": {
                         "description": "Album dokumentasi tidak ditemukan"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             },
             "put": {
                 "tags": [
-                    "Dokumentasi"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Memperbarui data album dokumentasi",
-                "description": "Hanya dapat diakses oleh Admin dan Panitia. Untuk update file cover, gunakan POST dengan _method=PUT (multipart/form-data) atau gunakan PUT raw JSON tanpa file cover.",
+                "description": "Hanya dapat diakses oleh Admin dan Panitia. Mendukung update metadata dan file cover melalui multipart/form-data.",
                 "operationId": "updateAlbumDokumentasi",
                 "parameters": [
                     {
@@ -1522,7 +1539,7 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application/json": {
+                        "multipart/form-data": {
                             "schema": {
                                 "properties": {
                                     "nama_album": {
@@ -1541,6 +1558,11 @@
                                     "id_lomba": {
                                         "type": "integer",
                                         "example": 1
+                                    },
+                                    "cover": {
+                                        "description": "File cover album (JPEG, JPG, PNG, WebP)",
+                                        "type": "string",
+                                        "format": "binary"
                                     }
                                 },
                                 "type": "object"
@@ -1587,13 +1609,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "delete": {
                 "tags": [
-                    "Dokumentasi"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Menghapus album dokumentasi beserta seluruh medianya",
                 "description": "Hanya dapat diakses oleh Admin dan Panitia.",
@@ -1646,7 +1668,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1654,7 +1676,7 @@
         "/api/dokumentasi/{id_album}/media": {
             "post": {
                 "tags": [
-                    "Dokumentasi"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Mengunggah foto atau video ke dalam album",
                 "description": "Hanya dapat diakses oleh Admin dan Panitia. Menggunakan multipart/form-data.",
@@ -1743,7 +1765,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1751,7 +1773,7 @@
         "/api/dokumentasi/{id_album}/media/{id_dokumentasi}": {
             "delete": {
                 "tags": [
-                    "Dokumentasi"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Menghapus foto atau video tertentu dari album",
                 "description": "Hanya dapat diakses oleh Admin dan Panitia.",
@@ -1814,7 +1836,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1822,7 +1844,7 @@
         "/api/histori": {
             "get": {
                 "tags": [
-                    "Histori"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Mengambil daftar histori per periode HUT RI",
                 "description": "Dapat diakses oleh Admin, Panitia, dan Warga.",
@@ -1882,7 +1904,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -1890,7 +1912,7 @@
         "/api/histori/{id_periode}": {
             "get": {
                 "tags": [
-                    "Histori"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Mengambil detail histori periode beserta daftar lomba dan pemenang",
                 "description": "Dapat diakses oleh Admin, Panitia, dan Warga.",
@@ -1950,13 +1972,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Histori"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Memperbarui data histori kegiatan periode",
                 "description": "Hanya dapat diakses oleh Admin dan Panitia.",
@@ -2058,7 +2080,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2066,7 +2088,7 @@
         "/api/histori/{id_periode}/lomba/{id_lomba}/pemenang": {
             "post": {
                 "tags": [
-                    "Histori - Pemenang"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Menambahkan pemenang pada suatu lomba",
                 "description": "Hanya dapat diakses oleh Admin dan Panitia. Pemenang individu memerlukan id_pendaftaran (status Diterima); pemenang beregu memerlukan id_tim.",
@@ -2182,7 +2204,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2190,7 +2212,7 @@
         "/api/pemenang/{id_pemenang}": {
             "put": {
                 "tags": [
-                    "Histori - Pemenang"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Memperbarui data pemenang lomba",
                 "description": "Hanya dapat diakses oleh Admin dan Panitia. Mendukung pembaruan parsial (misal hanya peringkat atau keterangan).",
@@ -2290,13 +2312,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "delete": {
                 "tags": [
-                    "Histori - Pemenang"
+                    "Histori & Dokumentasi"
                 ],
                 "summary": "Menghapus data pemenang lomba",
                 "description": "Hanya dapat diakses oleh Admin dan Panitia.",
@@ -2349,7 +2371,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2357,7 +2379,7 @@
         "/api/warga/iuran": {
             "get": {
                 "tags": [
-                    "Warga - Iuran"
+                    "Warga - Iuran & Transparansi"
                 ],
                 "summary": "Melihat daftar iuran warga pada periode aktif",
                 "description": "Mengambil daftar iuran milik warga yang login.",
@@ -2435,7 +2457,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2443,7 +2465,7 @@
         "/api/warga/iuran/{id_iuran}": {
             "get": {
                 "tags": [
-                    "Warga - Iuran"
+                    "Warga - Iuran & Transparansi"
                 ],
                 "summary": "Melihat detail iuran warga",
                 "description": "Mengambil detail iuran milik warga yang login.",
@@ -2495,7 +2517,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2503,7 +2525,7 @@
         "/api/warga/iuran/{id_iuran}/pembayaran": {
             "post": {
                 "tags": [
-                    "Warga - Iuran"
+                    "Warga - Iuran & Transparansi"
                 ],
                 "summary": "Mengajukan pembayaran iuran",
                 "description": "Mengajukan pembayaran iuran dan mengunggah bukti pembayaran.",
@@ -2594,7 +2616,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2602,7 +2624,7 @@
         "/api/pembayaran/{id_pembayaran}/bukti": {
             "get": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Mengakses bukti pembayaran iuran",
                 "description": "Admin dan Panitia dapat mengakses seluruh bukti pembayaran. Warga hanya dapat mengakses bukti pembayaran miliknya sendiri.",
@@ -2668,7 +2690,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2676,7 +2698,7 @@
         "/api/warga/iuran/transparansi": {
             "get": {
                 "tags": [
-                    "Warga - Iuran"
+                    "Warga - Iuran & Transparansi"
                 ],
                 "summary": "Melihat transparansi pembayaran iuran warga (Publik)",
                 "description": "Dapat diakses secara publik oleh Guest tanpa autentikasi, serta oleh Warga, Panitia, dan Admin.",
@@ -2757,13 +2779,14 @@
                     "422": {
                         "description": "Parameter tidak valid"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/manajemen/iuran": {
             "get": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Melihat daftar iuran seluruh warga",
                 "description": "Mengambil daftar iuran untuk kebutuhan manajemen.",
@@ -2878,7 +2901,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2886,7 +2909,7 @@
         "/api/warga/iuran/aktif": {
             "get": {
                 "tags": [
-                    "Warga - Iuran"
+                    "Warga - Iuran & Transparansi"
                 ],
                 "summary": "Daftar iuran aktif untuk dropdown konfirmasi pembayaran",
                 "description": "Mengembalikan iuran yang is_aktif=true dan status=Belum Bayar milik warga yang login, diurutkan berdasarkan jatuh_tempo.",
@@ -2949,7 +2972,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -2957,7 +2980,7 @@
         "/api/warga/iuran/histori": {
             "get": {
                 "tags": [
-                    "Warga - Iuran"
+                    "Warga - Iuran & Transparansi"
                 ],
                 "summary": "Histori gabungan iuran dan pembayaran warga lintas periode",
                 "description": "Menampilkan seluruh tagihan iuran milik warga dari semua periode (aktif maupun selesai), termasuk tagihan nonaktif, pembayaran diterima, dan pembayaran ditolak.",
@@ -3067,7 +3090,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -3075,7 +3098,7 @@
         "/api/manajemen/iuran/histori": {
             "get": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Histori gabungan iuran dan pembayaran seluruh warga lintas periode",
                 "description": "Menampilkan seluruh tagihan iuran dan riwayat pembayaran seluruh warga dari semua periode (aktif maupun selesai), termasuk tagihan nonaktif, pembayaran diterima, dan pembayaran ditolak.",
@@ -3205,7 +3228,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -3213,7 +3236,7 @@
         "/api/warga/kontak-pengurus": {
             "get": {
                 "tags": [
-                    "Warga - Profil"
+                    "Publik & Beranda"
                 ],
                 "summary": "Mengambil kontak Ketua RT dan RW warga yang login",
                 "operationId": "dacc07d8e7783ae11a1f81a6c9321f3f",
@@ -3297,7 +3320,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -3305,7 +3328,7 @@
         "/api/logo-hut-ri/aktif": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Melihat logo HUT RI yang sedang aktif (Publik)",
                 "description": "Mengambil satu logo HUT RI yang berstatus Aktif untuk ditampilkan pada navbar website. Dapat diakses publik tanpa login.",
@@ -3357,13 +3380,14 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/admin/logo-hut-ri": {
             "get": {
                 "tags": [
-                    "Admin - Logo HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan daftar logo HUT RI",
                 "description": "Mengambil seluruh data logo HUT RI per tahun, diurutkan dari tahun terbaru. Hanya dapat diakses oleh Admin.",
@@ -3429,13 +3453,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Admin - Logo HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menambahkan logo HUT RI baru",
                 "description": "Admin menambahkan logo HUT RI untuk tahun tertentu dengan mengunggah file gambar ke Cloudinary folder pad/logo-hut-ri. Jika status diset Aktif, logo aktif sebelumnya otomatis menjadi Nonaktif tanpa dihapus.",
@@ -3498,7 +3522,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -3506,7 +3530,7 @@
         "/api/admin/logo-hut-ri/{id}": {
             "get": {
                 "tags": [
-                    "Admin - Logo HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan detail logo HUT RI",
                 "description": "Menampilkan detail satu logo HUT RI.",
@@ -3538,13 +3562,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Admin - Logo HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah data atau gambar logo HUT RI (PUT)",
                 "description": "Admin dapat mengubah tahun, nama_logo, status, maupun gambar logo. Jika mengunggah file multipart/form-data dari browser/Swagger, disarankan menggunakan POST /api/admin/logo-hut-ri/{id} atau method spoofing _method=PUT.",
@@ -3615,13 +3639,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Admin - Logo HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah data dan upload gambar logo HUT RI (POST multipart/form-data)",
                 "description": "Alternatif POST multipart/form-data untuk memperbarui data dan mengunggah file gambar logo agar kompatibel dengan parsing file PHP.",
@@ -3692,13 +3716,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "delete": {
                 "tags": [
-                    "Admin - Logo HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menghapus logo HUT RI",
                 "description": "Menghapus logo HUT RI.",
@@ -3730,7 +3754,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -3738,7 +3762,7 @@
         "/api/admin/logo-hut-ri/{id}/aktif": {
             "patch": {
                 "tags": [
-                    "Admin - Logo HUT RI"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengaktifkan logo HUT RI",
                 "description": "Mengubah status logo terpilih menjadi Aktif dan otomatis menonaktifkan logo aktif sebelumnya tanpa menghapus data logo tahun sebelumnya.",
@@ -3770,7 +3794,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -3778,7 +3802,7 @@
         "/api/lomba": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Menampilkan daftar lomba publik",
                 "description": "Mengambil daftar lomba pada periode aktif. Mendukung pencarian nama lomba, filter status, dan filter tanggal. Informasi kapasitas peserta dan batas anggota tim turut ditampilkan.",
@@ -3945,13 +3969,14 @@
                     "422": {
                         "description": "Parameter filter tidak valid"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/lomba/{id}": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Menampilkan detail lomba publik",
                 "description": "Mengambil informasi lengkap lomba, termasuk kategori, jadwal, persyaratan, alur, peraturan, kapasitas peserta, dan batas anggota tim.",
@@ -4103,13 +4128,14 @@
                     "404": {
                         "description": "Lomba tidak ditemukan atau periode aktif belum tersedia"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/lomba/manage/arsip": {
             "get": {
                 "tags": [
-                    "Manajemen Lomba"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Mengambil daftar lomba arsip",
                 "description": "Menampilkan hanya lomba yang sudah diarsipkan. Hanya dapat diakses oleh Admin dan Panitia. Mendukung pencarian dan pagination.",
@@ -4259,7 +4285,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4267,7 +4293,7 @@
         "/api/lomba/manage/{id_lomba}/arsip": {
             "patch": {
                 "tags": [
-                    "Manajemen Lomba"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Mengarsipkan lomba",
                 "description": "Memindahkan lomba dari daftar aktif ke daftar arsip tanpa menghapus data pendaftaran, tim, jadwal, atau relasi lainnya. Hanya untuk Admin dan Panitia.",
@@ -4337,7 +4363,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4345,7 +4371,7 @@
         "/api/lomba/manage/{id_lomba}/pulihkan": {
             "patch": {
                 "tags": [
-                    "Manajemen Lomba"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Memulihkan lomba dari arsip",
                 "description": "Mengembalikan lomba dari daftar arsip ke daftar lomba aktif dengan seluruh relasi data tetap utuh. Hanya untuk Admin dan Panitia.",
@@ -4415,7 +4441,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4423,7 +4449,7 @@
         "/api/lomba/manage/{id_lomba}/tutup-pendaftaran": {
             "patch": {
                 "tags": [
-                    "Manajemen Lomba"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Menutup pendaftaran lomba dan menjalankan pemerataan tim beregu",
                 "description": "Mengubah status lomba menjadi Selesai agar pendaftaran resmi ditutup. Untuk lomba beregu, sistem otomatis menjalankan pemerataan peserta yang masih menunggu tim (minimal 3 orang per tim).",
@@ -4455,7 +4481,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4463,7 +4489,7 @@
         "/api/lomba/manage/{id_lomba}/pemerataan-tim": {
             "post": {
                 "tags": [
-                    "Manajemen Lomba"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Menjalankan pemerataan sisa peserta lomba beregu (idempotent)",
                 "description": "Hanya dapat dijalankan setelah pendaftaran lomba beregu ditutup (status Selesai).",
@@ -4498,7 +4524,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4558,7 +4584,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4606,7 +4632,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4662,7 +4688,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4710,7 +4736,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4718,7 +4744,7 @@
         "/api/warga/pendaftaran": {
             "get": {
                 "tags": [
-                    "Warga - Pendaftaran"
+                    "Warga - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat riwayat pendaftaran lomba",
                 "description": "PB-04: Mengambil riwayat pendaftaran milik warga yang sedang login.",
@@ -4758,13 +4784,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Warga - Pendaftaran"
+                    "Warga - Lomba & Pendaftaran"
                 ],
                 "summary": "Mendaftarkan warga ke perlombaan",
                 "description": "Warga cukup mengirimkan id_lomba. Untuk lomba beregu, sistem akan mengacak peserta dan membentuk tim secara otomatis ketika jumlah peserta mencapai batas anggota tim.",
@@ -4831,7 +4857,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4839,7 +4865,7 @@
         "/api/warga/pendaftaran/{id}": {
             "get": {
                 "tags": [
-                    "Warga - Pendaftaran"
+                    "Warga - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat detail pendaftaran lomba",
                 "description": "PB-04: Melihat detail pendaftaran milik warga yang sedang login.",
@@ -4867,13 +4893,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "delete": {
                 "tags": [
-                    "Warga - Pendaftaran"
+                    "Warga - Lomba & Pendaftaran"
                 ],
                 "summary": "Membatalkan pendaftaran lomba",
                 "description": "Mengubah status pendaftaran menjadi Dibatalkan tanpa menghapus data dari database.",
@@ -4907,7 +4933,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4915,7 +4941,7 @@
         "/api/admin/pendaftaran": {
             "get": {
                 "tags": [
-                    "Admin - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat seluruh pendaftaran",
                 "description": "Menampilkan seluruh pendaftaran.",
@@ -4964,7 +4990,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -4972,7 +4998,7 @@
         "/api/panitia/pendaftaran": {
             "get": {
                 "tags": [
-                    "Panitia - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat seluruh pendaftaran",
                 "operationId": "panitiaDaftarPendaftaran",
@@ -5020,7 +5046,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5028,7 +5054,7 @@
         "/api/admin/pendaftaran/{id}": {
             "get": {
                 "tags": [
-                    "Admin - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat detail pendaftaran",
                 "description": "Melihat detail pendaftaran.",
@@ -5053,7 +5079,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5061,7 +5087,7 @@
         "/api/panitia/pendaftaran/{id}": {
             "get": {
                 "tags": [
-                    "Panitia - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat detail pendaftaran",
                 "operationId": "panitiaDetailPendaftaran",
@@ -5085,7 +5111,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5093,7 +5119,7 @@
         "/api/admin/pendaftaran/{id}/status": {
             "patch": {
                 "tags": [
-                    "Admin - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Mengubah status pendaftaran",
                 "description": "Mengubah status pendaftaran.",
@@ -5150,7 +5176,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5158,7 +5184,7 @@
         "/api/panitia/pendaftaran/{id}/status": {
             "patch": {
                 "tags": [
-                    "Panitia - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Mengubah status pendaftaran",
                 "operationId": "panitiaUbahStatusPendaftaran",
@@ -5214,7 +5240,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5222,7 +5248,7 @@
         "/api/admin/lomba/{id}/pendaftaran": {
             "get": {
                 "tags": [
-                    "Admin - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat daftar pendaftar pada lomba tertentu",
                 "description": "Melihat pendaftar pada lomba tertentu.",
@@ -5260,7 +5286,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5268,7 +5294,7 @@
         "/api/panitia/lomba/{id}/pendaftaran": {
             "get": {
                 "tags": [
-                    "Panitia - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat daftar pendaftar pada lomba tertentu",
                 "operationId": "panitiaPendaftarPerLomba",
@@ -5305,7 +5331,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5313,7 +5339,7 @@
         "/api/admin/lomba/{id}/kuota": {
             "get": {
                 "tags": [
-                    "Admin - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat penggunaan kuota lomba",
                 "description": "Melihat kuota lomba.",
@@ -5338,7 +5364,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5346,7 +5372,7 @@
         "/api/panitia/lomba/{id}/kuota": {
             "get": {
                 "tags": [
-                    "Panitia - Pendaftaran"
+                    "Manajemen - Lomba & Pendaftaran"
                 ],
                 "summary": "Melihat penggunaan kuota lomba",
                 "operationId": "panitiaKuotaLomba",
@@ -5370,7 +5396,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5378,7 +5404,7 @@
         "/api/pengaturan-pembayaran": {
             "get": {
                 "tags": [
-                    "Pengaturan Pembayaran"
+                    "Warga - Iuran & Transparansi"
                 ],
                 "summary": "Melihat pengaturan pembayaran",
                 "description": "Mengambil informasi rekening bank dan QRIS untuk pembayaran iuran.",
@@ -5443,13 +5469,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Pengaturan Pembayaran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Mengubah pengaturan pembayaran (PUT)",
                 "description": "Admin atau Panitia dapat mengubah informasi rekening bank. Jika menyertakan file pada PUT, gunakan method spoofing _method=PUT atau gunakan POST.",
@@ -5551,13 +5577,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Pengaturan Pembayaran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Mengubah pengaturan pembayaran dan upload QRIS (POST multipart/form-data)",
                 "description": "Admin atau Panitia dapat mengubah informasi rekening bank dan mengunggah gambar QRIS. Direkomendasikan menggunakan HTTP POST multipart/form-data agar upload file terbaca dengan baik oleh server.",
@@ -5659,7 +5685,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5667,7 +5693,7 @@
         "/api/manajemen/pesan": {
             "get": {
                 "tags": [
-                    "Manajemen Pesan"
+                    "Manajemen - Pesan"
                 ],
                 "summary": "Daftar pesan",
                 "operationId": "8e2b1d7983fca7976070cf0df38ab161",
@@ -5678,13 +5704,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Manajemen Pesan"
+                    "Manajemen - Pesan"
                 ],
                 "summary": "Membuat pesan",
                 "operationId": "900755e0938feb5af90705f782cfe296",
@@ -5695,7 +5721,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5703,7 +5729,7 @@
         "/api/manajemen/pesan/{id}": {
             "get": {
                 "tags": [
-                    "Manajemen Pesan"
+                    "Manajemen - Pesan"
                 ],
                 "summary": "Detail pesan",
                 "operationId": "9ca6f4eb7fcf0a8053e2fd80506bceba",
@@ -5724,13 +5750,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Manajemen Pesan"
+                    "Manajemen - Pesan"
                 ],
                 "summary": "Mengedit draft",
                 "operationId": "6daf9bc60347fd05f6dc16348721127b",
@@ -5751,13 +5777,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "delete": {
                 "tags": [
-                    "Manajemen Pesan"
+                    "Manajemen - Pesan"
                 ],
                 "summary": "Menghapus draft",
                 "operationId": "f9c0e682937dc7d41b55b99cb29787eb",
@@ -5778,7 +5804,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5786,7 +5812,7 @@
         "/api/manajemen/pesan/{id}/kirim": {
             "patch": {
                 "tags": [
-                    "Manajemen Pesan"
+                    "Manajemen - Pesan"
                 ],
                 "summary": "Mengirim pesan",
                 "operationId": "65b660dd12f5124a60c13be02ec2dfbf",
@@ -5807,7 +5833,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5815,7 +5841,7 @@
         "/api/akun/profil": {
             "put": {
                 "tags": [
-                    "Akun - Profil"
+                    "Auth & Akun"
                 ],
                 "summary": "Memperbarui profil akun",
                 "description": "Admin, Panitia, dan Warga dapat memperbarui data profil masing-masing. NIK, RT, dan RW tidak dapat diubah melalui endpoint ini.",
@@ -5873,7 +5899,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5881,7 +5907,7 @@
         "/api/akun/username": {
             "put": {
                 "tags": [
-                    "Akun - Pengaturan"
+                    "Auth & Akun"
                 ],
                 "summary": "Mengubah username akun",
                 "description": "Admin, Panitia, dan Warga dapat mengubah username akun masing-masing.",
@@ -5926,7 +5952,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5934,7 +5960,7 @@
         "/api/akun/ubah-password": {
             "put": {
                 "tags": [
-                    "Akun - Pengaturan"
+                    "Auth & Akun"
                 ],
                 "summary": "Mengubah password akun",
                 "description": "Admin, Panitia, dan Warga dapat mengubah password akun masing-masing.",
@@ -5985,7 +6011,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -5993,7 +6019,7 @@
         "/api/admin/rt": {
             "get": {
                 "tags": [
-                    "Admin - Data RT"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan daftar RT",
                 "operationId": "b4e545f644bfee1c723d2fcbe6bb12cc",
@@ -6010,13 +6036,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Admin - Data RT"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menambahkan data RT",
                 "operationId": "ee03d8f6abf5f3c93c9be57855e8bfc9",
@@ -6079,7 +6105,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -6087,7 +6113,7 @@
         "/api/admin/rt/{rt}": {
             "get": {
                 "tags": [
-                    "Admin - Data RT"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan detail RT",
                 "operationId": "fb611ec917d136830259b18917a1e784",
@@ -6117,13 +6143,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Admin - Data RT"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah data RT (PUT)",
                 "operationId": "4271c1614764195ebfab07a6ec900f25",
@@ -6195,13 +6221,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "delete": {
                 "tags": [
-                    "Admin - Data RT"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menghapus data RT",
                 "operationId": "85f74c5e87fbceae0537edeec2102fde",
@@ -6234,13 +6260,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "patch": {
                 "tags": [
-                    "Admin - Data RT"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah data RT (PATCH)",
                 "operationId": "4626371742230387683d7ec6ecbb1375",
@@ -6312,7 +6338,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -6320,7 +6346,7 @@
         "/api/admin/rw": {
             "get": {
                 "tags": [
-                    "Admin - Data RW"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan daftar RW",
                 "operationId": "aa79351688fb0101001dd5cda12f0a45",
@@ -6337,13 +6363,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Admin - Data RW"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menambahkan data RW",
                 "operationId": "2b1fdad099f41afceff9ec982c52dbd0",
@@ -6401,7 +6427,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -6409,7 +6435,7 @@
         "/api/admin/rw/{rw}": {
             "get": {
                 "tags": [
-                    "Admin - Data RW"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan detail RW",
                 "operationId": "19c551a1ee4476771cd7d2c1f14493e9",
@@ -6439,13 +6465,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Admin - Data RW"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah data RW (PUT)",
                 "operationId": "ab195b4ffac0339e1c09b686b3296274",
@@ -6513,13 +6539,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "delete": {
                 "tags": [
-                    "Admin - Data RW"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menghapus data RW",
                 "operationId": "27917af69a158cb4895e78f7477a589f",
@@ -6552,13 +6578,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "patch": {
                 "tags": [
-                    "Admin - Data RW"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah data RW (PATCH)",
                 "operationId": "7271f614f88331a0b672fcb9fe8a0033",
@@ -6626,7 +6652,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -6634,7 +6660,7 @@
         "/api/manajemen/tagihan": {
             "get": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Melihat daftar tagihan iuran",
                 "description": "Mengambil daftar tagihan iuran.",
@@ -6718,13 +6744,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "post": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Membuat tagihan iuran baru",
                 "description": "Membuat tagihan iuran baru dan generate baris iuran per warga.",
@@ -6825,7 +6851,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -6833,7 +6859,7 @@
         "/api/manajemen/tagihan/{id_tagihan}": {
             "get": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Detail tagihan iuran + statistik pembayaran",
                 "description": "Mengambil detail tagihan iuran beserta daftar iuran warga.",
@@ -6885,13 +6911,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Mengubah tagihan iuran",
                 "description": "Mengubah tagihan iuran (nama, nominal, jatuh_tempo, keterangan).",
@@ -6975,7 +7001,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -6983,7 +7009,7 @@
         "/api/manajemen/tagihan/{id_tagihan}/nonaktifkan": {
             "patch": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Menonaktifkan tagihan iuran",
                 "description": "Menonaktifkan tagihan iuran beserta seluruh iuran terkait.",
@@ -7037,7 +7063,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -7045,7 +7071,7 @@
         "/api/manajemen/tagihan/{id_tagihan}/pembayaran": {
             "get": {
                 "tags": [
-                    "Manajemen - Iuran"
+                    "Manajemen - Iuran & Tagihan"
                 ],
                 "summary": "Status pembayaran warga dari sebuah tagihan",
                 "description": "Mengambil status pembayaran per warga dari sebuah tagihan.",
@@ -7122,7 +7148,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -7130,7 +7156,7 @@
         "/api/jadwal": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Mengambil jadwal lomba publik",
                 "operationId": "getJadwalUmum",
@@ -7193,13 +7219,14 @@
                     "422": {
                         "description": "Parameter filter tidak valid"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/pengumuman": {
             "get": {
                 "tags": [
-                    "Role Umum"
+                    "Publik & Beranda"
                 ],
                 "summary": "Mengambil pengumuman publik",
                 "operationId": "getPengumumanUmum",
@@ -7251,13 +7278,14 @@
                     "422": {
                         "description": "Parameter pagination atau search tidak valid"
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/admin/warga": {
             "get": {
                 "tags": [
-                    "Admin - Data Warga"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan daftar warga",
                 "operationId": "e8909986f80b640ba3f5fb1f9c36ffe1",
@@ -7301,11 +7329,16 @@
                     "403": {
                         "description": "Tidak memiliki akses"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
-                    "Admin - Data Warga"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menambahkan warga sekaligus membuat akun login",
                 "description": "Admin menambahkan data warga. Sistem otomatis membuat akun dengan username unik dan password awal yang sama.",
@@ -7383,13 +7416,18 @@
                     "500": {
                         "description": "Gagal membuat data warga atau akun"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/api/admin/warga/{warga}": {
             "get": {
                 "tags": [
-                    "Admin - Data Warga"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menampilkan detail warga",
                 "operationId": "701b3ac3d710323074e0088ed2d4f1fc",
@@ -7410,11 +7448,16 @@
                     "404": {
                         "description": "Warga tidak ditemukan"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             },
             "put": {
                 "tags": [
-                    "Admin - Data Warga"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengubah data warga",
                 "operationId": "7eb77f2ba23df326b3a28c27d8a15315",
@@ -7489,11 +7532,16 @@
                     "422": {
                         "description": "Validasi gagal"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             },
             "delete": {
                 "tags": [
-                    "Admin - Data Warga"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Menonaktifkan warga",
                 "operationId": "57aa17f2ed31762289b7d9e18321f172",
@@ -7514,13 +7562,91 @@
                     "404": {
                         "description": "Warga tidak ditemukan"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Admin - Master Data & Pengaturan"
+                ],
+                "summary": "Memperbarui data warga (PATCH)",
+                "operationId": "updateAdminWargaPatch",
+                "parameters": [
+                    {
+                        "name": "warga",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Budi Santoso"
+                                    },
+                                    "no_hp": {
+                                        "type": "string",
+                                        "example": "081234567890",
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Aktif",
+                                            "Nonaktif"
+                                        ],
+                                        "example": "Aktif"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Data warga berhasil diubah",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/api/admin/whatsapp-templates": {
             "get": {
                 "tags": [
-                    "Manajemen - WhatsApp"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Melihat seluruh template notifikasi WhatsApp",
                 "description": "Mengambil 5 template notifikasi WhatsApp resmi PAD (account_created, iuran_reminder, payment_confirmed, lomba_reminder, match_invitation) beserta daftar placeholder yang diperbolehkan, contoh data, dan preview hasil render. Hanya dapat diakses oleh Admin.",
@@ -7613,7 +7739,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -7621,7 +7747,7 @@
         "/api/admin/whatsapp-templates/{key}": {
             "get": {
                 "tags": [
-                    "Manajemen - WhatsApp"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Melihat detail template notifikasi WhatsApp",
                 "description": "Mengambil detail satu template berdasarkan key beserta daftar placeholder yang diperbolehkan: account_created ({nama}, {username}, {password_awal}); iuran_reminder ({nama}, {nama_iuran}, {nominal}, {tanggal}, {keterangan}); payment_confirmed ({nama}, {nama_iuran}, {nominal}, {tanggal}, {waktu}); lomba_reminder ({nama}, {nama_lomba}, {tanggal}, {waktu}, {lokasi}, {keterangan}); match_invitation ({nama}, {nama_lomba}, {babak}, {pertandingan}, {tanggal}, {waktu}, {lokasi}, {wilayah}, {pembuka}). Hanya dapat diakses oleh Admin.",
@@ -7734,13 +7860,13 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             },
             "put": {
                 "tags": [
-                    "Manajemen - WhatsApp"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengedit template notifikasi WhatsApp",
                 "description": "Memperbarui judul, isi pesan, dan opsional status aktif template WhatsApp. Placeholder divalidasi ketat sesuai key template: account_created ({nama}, {username}, {password_awal}); iuran_reminder ({nama}, {nama_iuran}, {nominal}, {tanggal}, {keterangan}); payment_confirmed ({nama}, {nama_iuran}, {nominal}, {tanggal}, {waktu}); lomba_reminder ({nama}, {nama_lomba}, {tanggal}, {waktu}, {lokasi}, {keterangan}); match_invitation ({nama}, {nama_lomba}, {babak}, {pertandingan}, {tanggal}, {waktu}, {lokasi}, {wilayah}, {pembuka}). Placeholder di luar daftar akan ditolak dengan 422.",
@@ -7833,7 +7959,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -7841,7 +7967,7 @@
         "/api/admin/whatsapp-templates/{key}/status": {
             "patch": {
                 "tags": [
-                    "Manajemen - WhatsApp"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Mengaktifkan atau menonaktifkan template WhatsApp",
                 "description": "Mengubah status aktif template. Ketika is_active bernilai false, pengiriman otomatis WhatsApp untuk trigger terkait akan dihentikan sementara tanpa mengganggu transaksi utama.",
@@ -7923,7 +8049,7 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
             }
@@ -7931,7 +8057,7 @@
         "/api/admin/whatsapp-templates/{key}/preview": {
             "post": {
                 "tags": [
-                    "Manajemen - WhatsApp"
+                    "Admin - Master Data & Pengaturan"
                 ],
                 "summary": "Melihat preview template WhatsApp dengan contoh data",
                 "description": "Merender pratinjau pesan menggunakan contoh data realistis tanpa mengirim WhatsApp sungguhan. Admin dapat mengirim draft title/body opsional untuk melihat hasil render sebelum disimpan. Placeholder yang tidak diizinkan untuk key terkait akan ditolak dengan 422.",
@@ -8053,126 +8179,1300 @@
                 },
                 "security": [
                     {
-                        "sanctum": []
+                        "bearerAuth": []
                     }
                 ]
+            }
+        },
+        "/api/warga/beranda": {
+            "get": {
+                "tags": [
+                    "Publik & Beranda"
+                ],
+                "summary": "Beranda publik (URL legacy)",
+                "description": "Dokumentasi untuk operasi yang tidak memiliki anotasi pada controller.\nFile ini hanya berisi metadata OpenAPI dan tidak dipanggil oleh runtime API.",
+                "operationId": "getWargaBerandaLegacy",
+                "responses": {
+                    "200": {
+                        "description": "Beranda berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/warga/lomba": {
+            "get": {
+                "tags": [
+                    "Publik & Beranda"
+                ],
+                "summary": "Daftar lomba publik (URL legacy)",
+                "operationId": "getWargaLombaLegacy",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Futsal"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar lomba berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/warga/lomba/{id}": {
+            "get": {
+                "tags": [
+                    "Publik & Beranda"
+                ],
+                "summary": "Detail lomba publik (URL legacy)",
+                "operationId": "getWargaLombaDetailLegacy",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detail lomba berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/iuran/transparansi": {
+            "get": {
+                "tags": [
+                    "Publik & Beranda"
+                ],
+                "summary": "Transparansi iuran (URL legacy)",
+                "operationId": "getIuranTransparencyLegacy",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 50,
+                            "minimum": 1,
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Transparansi iuran berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/jadwal/manage": {
+            "get": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Daftar jadwal lomba",
+                "operationId": "getManagedSchedules",
+                "parameters": [
+                    {
+                        "name": "id_lomba",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Jadwal berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Membuat jadwal lomba",
+                "operationId": "createManagedSchedule",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_lomba",
+                                    "tanggal"
+                                ],
+                                "properties": {
+                                    "id_lomba": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "tanggal": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-08-17"
+                                    },
+                                    "waktu_mulai": {
+                                        "type": "string",
+                                        "example": "09:00",
+                                        "nullable": true
+                                    },
+                                    "waktu_selesai": {
+                                        "type": "string",
+                                        "example": "10:00",
+                                        "nullable": true
+                                    },
+                                    "lokasi": {
+                                        "type": "string",
+                                        "example": "Lapangan RW 01",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Jadwal berhasil dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/jadwal/manage/{id_jadwal}": {
+            "put": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Memperbarui jadwal lomba",
+                "operationId": "updateManagedSchedule",
+                "parameters": [
+                    {
+                        "name": "id_jadwal",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "tanggal": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-08-17"
+                                    },
+                                    "waktu_mulai": {
+                                        "type": "string",
+                                        "example": "09:00",
+                                        "nullable": true
+                                    },
+                                    "waktu_selesai": {
+                                        "type": "string",
+                                        "example": "10:00",
+                                        "nullable": true
+                                    },
+                                    "lokasi": {
+                                        "type": "string",
+                                        "example": "Lapangan RW 01",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Jadwal berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Menghapus jadwal lomba",
+                "operationId": "deleteManagedSchedule",
+                "parameters": [
+                    {
+                        "name": "id_jadwal",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Jadwal berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/lomba/manage": {
+            "get": {
+                "tags": [
+                    "Manajemen - Lomba & Pendaftaran"
+                ],
+                "summary": "Daftar lomba untuk manajemen",
+                "operationId": "getManagedLomba",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Futsal"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Dibuka",
+                                "Ditutup",
+                                "Diarsipkan"
+                            ],
+                            "example": "Dibuka"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 50,
+                            "minimum": 1,
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar lomba berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Manajemen - Lomba & Pendaftaran"
+                ],
+                "summary": "Membuat lomba",
+                "operationId": "createManagedLomba",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_kategori",
+                                    "nama_lomba",
+                                    "jenis_pendaftaran"
+                                ],
+                                "properties": {
+                                    "id_kategori": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "nama_lomba": {
+                                        "type": "string",
+                                        "example": "Futsal Antar RT"
+                                    },
+                                    "jenis_pendaftaran": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Individu",
+                                            "Beregu"
+                                        ],
+                                        "example": "Beregu"
+                                    },
+                                    "kapasitas_peserta": {
+                                        "type": "integer",
+                                        "example": 32
+                                    },
+                                    "batas_anggota_tim": {
+                                        "type": "integer",
+                                        "example": 5,
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Dibuka",
+                                            "Ditutup"
+                                        ],
+                                        "example": "Dibuka"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Lomba berhasil dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/lomba/manage/{id_lomba}": {
+            "put": {
+                "tags": [
+                    "Manajemen - Lomba & Pendaftaran"
+                ],
+                "summary": "Memperbarui lomba",
+                "operationId": "updateManagedLomba",
+                "parameters": [
+                    {
+                        "name": "id_lomba",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nama_lomba": {
+                                        "type": "string",
+                                        "example": "Futsal Antar RT"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Dibuka",
+                                            "Ditutup"
+                                        ],
+                                        "example": "Ditutup"
+                                    },
+                                    "kapasitas_peserta": {
+                                        "type": "integer",
+                                        "example": 32
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Lomba berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Manajemen - Lomba & Pendaftaran"
+                ],
+                "summary": "Menghapus lomba",
+                "operationId": "deleteManagedLomba",
+                "parameters": [
+                    {
+                        "name": "id_lomba",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lomba berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Lomba masih memiliki data terkait",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/manajemen/pembayaran/{id_pembayaran}/verifikasi": {
+            "patch": {
+                "tags": [
+                    "Manajemen - Iuran & Tagihan"
+                ],
+                "summary": "Memverifikasi pembayaran",
+                "operationId": "verifyPayment",
+                "parameters": [
+                    {
+                        "name": "id_pembayaran",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "keputusan"
+                                ],
+                                "properties": {
+                                    "keputusan": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Diterima",
+                                            "Ditolak"
+                                        ],
+                                        "example": "Diterima"
+                                    },
+                                    "catatan": {
+                                        "type": "string",
+                                        "example": "Bukti pembayaran sesuai.",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pembayaran berhasil diverifikasi",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pertandingan/manage": {
+            "get": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Daftar pertandingan",
+                "operationId": "getManagedMatches",
+                "parameters": [
+                    {
+                        "name": "id_lomba",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pertandingan berhasil diambil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Membuat pertandingan",
+                "operationId": "createManagedMatch",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_lomba",
+                                    "peserta_1",
+                                    "peserta_2",
+                                    "waktu_mulai"
+                                ],
+                                "properties": {
+                                    "id_lomba": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "id_jadwal": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "peserta_1": {
+                                        "type": "string",
+                                        "example": "RT 01"
+                                    },
+                                    "peserta_2": {
+                                        "type": "string",
+                                        "example": "RT 02"
+                                    },
+                                    "babak": {
+                                        "type": "string",
+                                        "example": "Semifinal",
+                                        "nullable": true
+                                    },
+                                    "waktu_mulai": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-08-17 09:00:00"
+                                    },
+                                    "waktu_selesai": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-08-17 10:00:00",
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Dijadwalkan",
+                                            "Berlangsung",
+                                            "Selesai"
+                                        ],
+                                        "example": "Dijadwalkan"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pertandingan berhasil dibuat",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pertandingan/manage/{id_pertandingan}": {
+            "put": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Memperbarui pertandingan",
+                "operationId": "updateManagedMatch",
+                "parameters": [
+                    {
+                        "name": "id_pertandingan",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "peserta_1": {
+                                        "type": "string",
+                                        "example": "RT 01"
+                                    },
+                                    "peserta_2": {
+                                        "type": "string",
+                                        "example": "RT 02"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Dijadwalkan",
+                                            "Berlangsung",
+                                            "Selesai"
+                                        ],
+                                        "example": "Selesai"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pertandingan berhasil diperbarui",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Menghapus pertandingan",
+                "operationId": "deleteManagedMatch",
+                "parameters": [
+                    {
+                        "name": "id_pertandingan",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pertandingan berhasil dihapus",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/internal/scheduler/run": {
+            "post": {
+                "tags": [
+                    "Manajemen - Dashboard & Pertandingan"
+                ],
+                "summary": "Menjalankan scheduler internal",
+                "description": "Endpoint internal yang diproteksi oleh header X-Scheduler-Token dan throttle.",
+                "operationId": "runSchedulerWebhook",
+                "parameters": [
+                    {
+                        "name": "X-Scheduler-Token",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "password",
+                            "example": "scheduler-token"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Scheduler berhasil dijalankan",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token scheduler tidak valid",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorEnvelope"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Terlalu banyak request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorEnvelope"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
             }
         }
     },
     "components": {
+        "schemas": {
+            "ApiSuccessEnvelope": {
+                "required": [
+                    "success",
+                    "message"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Data berhasil diproses."
+                    },
+                    "data": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true
+                    }
+                },
+                "type": "object"
+            },
+            "ApiErrorEnvelope": {
+                "required": [
+                    "success",
+                    "message"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Validasi gagal."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true
+                    }
+                },
+                "type": "object"
+            },
+            "PaginationMeta": {
+                "properties": {
+                    "current_page": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "per_page": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 42
+                    }
+                },
+                "type": "object"
+            },
+            "IuranPaymentSummary": {
+                "properties": {
+                    "nominal": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 50000
+                    },
+                    "nominal_tagihan": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 50000
+                    },
+                    "nominal_dibayar": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 50000
+                    },
+                    "kelebihan_bayar": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 0
+                    },
+                    "nominal_sumbangan": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 0
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "Belum Bayar",
+                            "Menunggu",
+                            "Lunas"
+                        ],
+                        "example": "Menunggu"
+                    },
+                    "status_verifikasi": {
+                        "type": "string",
+                        "enum": [
+                            "Menunggu",
+                            "Diterima",
+                            "Ditolak"
+                        ],
+                        "example": "Menunggu",
+                        "nullable": true
+                    },
+                    "metode": {
+                        "type": "string",
+                        "example": "Transfer",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "responses": {
+            "Unauthenticated": {
+                "description": "Token tidak ada atau tidak valid.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorEnvelope"
+                        }
+                    }
+                }
+            },
+            "Forbidden": {
+                "description": "Akses ditolak oleh middleware role.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorEnvelope"
+                        }
+                    }
+                }
+            },
+            "NotFound": {
+                "description": "Resource tidak ditemukan.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorEnvelope"
+                        }
+                    }
+                }
+            },
+            "ValidationError": {
+                "description": "Request tidak lolos validasi.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ApiErrorEnvelope"
+                        }
+                    }
+                }
+            }
+        },
         "securitySchemes": {
-            "sanctum": {
+            "bearerAuth": {
                 "type": "http",
                 "description": "Masukkan token Sanctum dari hasil login.",
-                "bearerFormat": "Token",
+                "bearerFormat": "Sanctum / JWT",
                 "scheme": "bearer"
             }
         }
     },
+    "security": [
+        {
+            "bearerAuth": []
+        }
+    ],
     "tags": [
         {
-            "name": "Admin - Manajemen Akun",
-            "description": "Admin - Manajemen Akun"
+            "name": "Auth & Akun",
+            "description": "Autentikasi dan pengaturan akun"
         },
         {
-            "name": "Authentication",
-            "description": "Authentication"
+            "name": "Publik & Beranda",
+            "description": "Endpoint publik dan data landing page"
         },
         {
-            "name": "Role Umum",
-            "description": "Role Umum"
+            "name": "Warga - Lomba & Pendaftaran",
+            "description": "Lomba dan pendaftaran warga"
         },
         {
-            "name": "Admin - Banner HUT RI",
-            "description": "Admin - Banner HUT RI"
-        },
-        {
-            "name": "Dashboard",
-            "description": "Dashboard"
-        },
-        {
-            "name": "Dashboard Warga",
-            "description": "Dashboard Warga"
-        },
-        {
-            "name": "Dokumentasi",
-            "description": "Dokumentasi"
-        },
-        {
-            "name": "Histori",
-            "description": "Histori"
-        },
-        {
-            "name": "Histori - Pemenang",
-            "description": "Histori - Pemenang"
-        },
-        {
-            "name": "Warga - Iuran",
-            "description": "Warga - Iuran"
-        },
-        {
-            "name": "Manajemen - Iuran",
-            "description": "Manajemen - Iuran"
-        },
-        {
-            "name": "Warga - Profil",
-            "description": "Warga - Profil"
-        },
-        {
-            "name": "Admin - Logo HUT RI",
-            "description": "Admin - Logo HUT RI"
-        },
-        {
-            "name": "Manajemen Lomba",
-            "description": "Manajemen Lomba"
+            "name": "Warga - Iuran & Transparansi",
+            "description": "Iuran warga dan transparansi pembayaran"
         },
         {
             "name": "Warga - Notifikasi",
-            "description": "Warga - Notifikasi"
+            "description": "Notifikasi milik warga"
         },
         {
-            "name": "Warga - Pendaftaran",
-            "description": "Warga - Pendaftaran"
+            "name": "Manajemen - Dashboard & Pertandingan",
+            "description": "Dashboard, jadwal, dan pertandingan"
         },
         {
-            "name": "Admin - Pendaftaran",
-            "description": "Admin - Pendaftaran"
+            "name": "Manajemen - Lomba & Pendaftaran",
+            "description": "Manajemen lomba dan pendaftaran"
         },
         {
-            "name": "Panitia - Pendaftaran",
-            "description": "Panitia - Pendaftaran"
+            "name": "Manajemen - Iuran & Tagihan",
+            "description": "Manajemen iuran, pembayaran, dan tagihan"
         },
         {
-            "name": "Pengaturan Pembayaran",
-            "description": "Pengaturan Pembayaran"
+            "name": "Manajemen - Pesan",
+            "description": "Manajemen pesan dan pengumuman"
         },
         {
-            "name": "Manajemen Pesan",
-            "description": "Manajemen Pesan"
+            "name": "Histori & Dokumentasi",
+            "description": "Histori, pemenang, dan dokumentasi"
         },
         {
-            "name": "Akun - Profil",
-            "description": "Akun - Profil"
-        },
-        {
-            "name": "Akun - Pengaturan",
-            "description": "Akun - Pengaturan"
-        },
-        {
-            "name": "Admin - Data RT",
-            "description": "Admin - Data RT"
-        },
-        {
-            "name": "Admin - Data RW",
-            "description": "Admin - Data RW"
-        },
-        {
-            "name": "Admin - Data Warga",
-            "description": "Admin - Data Warga"
-        },
-        {
-            "name": "Manajemen - WhatsApp",
-            "description": "Manajemen - WhatsApp"
+            "name": "Admin - Master Data & Pengaturan",
+            "description": "Master data dan pengaturan admin"
         }
     ]
 }

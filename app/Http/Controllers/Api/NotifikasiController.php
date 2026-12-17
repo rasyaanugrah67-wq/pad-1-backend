@@ -18,7 +18,7 @@ class NotifikasiController extends Controller
      *     operationId="getNotifikasiWarga",
      *     tags={"Warga - Notifikasi"},
      *     summary="Melihat daftar notifikasi warga",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="status_baca",
      *         in="query",
@@ -81,7 +81,7 @@ class NotifikasiController extends Controller
      *     operationId="getJumlahNotifikasiBelumDibaca",
      *     tags={"Warga - Notifikasi"},
      *     summary="Mengambil jumlah notifikasi belum dibaca",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Jumlah notifikasi berhasil diambil",
@@ -133,7 +133,7 @@ class NotifikasiController extends Controller
      *     operationId="tandaiNotifikasiDibaca",
      *     tags={"Warga - Notifikasi"},
      *     summary="Menandai satu notifikasi sebagai sudah dibaca",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_notifikasi",
      *         in="path",
@@ -200,7 +200,7 @@ class NotifikasiController extends Controller
      *     operationId="tandaiSemuaNotifikasiDibaca",
      *     tags={"Warga - Notifikasi"},
      *     summary="Menandai semua notifikasi sebagai sudah dibaca",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Semua notifikasi berhasil ditandai sudah dibaca",

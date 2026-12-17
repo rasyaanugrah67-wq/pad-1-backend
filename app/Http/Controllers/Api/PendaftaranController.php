@@ -23,9 +23,9 @@ class PendaftaranController extends Controller
      * @OA\Get(
      *     path="/api/warga/pendaftaran",
      *     operationId="getRiwayatPendaftaranWarga",
-     *     tags={"Warga - Pendaftaran"},
+     *     tags={"Warga - Lomba & Pendaftaran"},
      *     summary="Melihat riwayat pendaftaran lomba",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Riwayat pendaftaran berhasil diambil",
@@ -92,10 +92,10 @@ class PendaftaranController extends Controller
      * @OA\Post(
      *     path="/api/warga/pendaftaran",
      *     operationId="buatPendaftaranLombaWarga",
-     *     tags={"Warga - Pendaftaran"},
+     *     tags={"Warga - Lomba & Pendaftaran"},
      *     summary="Mendaftarkan warga ke perlombaan",
      *     description="Warga cukup mengirimkan id_lomba. Untuk lomba beregu, sistem akan mengacak peserta dan membentuk tim secara otomatis ketika jumlah peserta mencapai batas anggota tim.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=true,
      *         description="Cukup kirim ID lomba yang ingin diikuti.",
@@ -466,9 +466,9 @@ class PendaftaranController extends Controller
      * @OA\Get(
      *     path="/api/warga/pendaftaran/{id}",
      *     operationId="getDetailPendaftaranWarga",
-     *     tags={"Warga - Pendaftaran"},
+     *     tags={"Warga - Lomba & Pendaftaran"},
      *     summary="Melihat detail pendaftaran lomba",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id",
      *         in="path",
@@ -529,10 +529,10 @@ class PendaftaranController extends Controller
      * @OA\Delete(
      *     path="/api/warga/pendaftaran/{id}",
      *     operationId="batalkanPendaftaranWarga",
-     *     tags={"Warga - Pendaftaran"},
+     *     tags={"Warga - Lomba & Pendaftaran"},
      *     summary="Membatalkan pendaftaran lomba",
      *     description="Mengubah status pendaftaran menjadi Dibatalkan tanpa menghapus data dari database.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id",
      *         in="path",

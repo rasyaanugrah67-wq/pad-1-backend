@@ -14,8 +14,9 @@ class BerandaController extends Controller
     /**
      * @OA\Get(
      *     path="/api/beranda",
+     *     security={},
      *     operationId="getBerandaUmum",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Menampilkan data beranda publik",
      *     description="Mengambil banner, jadwal lomba, pengumuman terbaru, dan pertandingan yang sedang berlangsung untuk guest.",
      *

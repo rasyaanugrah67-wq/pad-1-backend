@@ -20,9 +20,9 @@ class TagihanIuranController extends Controller
      * @OA\Get(
      *     path="/api/manajemen/tagihan",
      *     operationId="getDaftarTagihanIuran",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Melihat daftar tagihan iuran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="search",
      *         in="query",
@@ -114,9 +114,9 @@ class TagihanIuranController extends Controller
      * @OA\Post(
      *     path="/api/manajemen/tagihan",
      *     operationId="buatTagihanIuran",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Membuat tagihan iuran baru",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
@@ -246,9 +246,9 @@ class TagihanIuranController extends Controller
      * @OA\Get(
      *     path="/api/manajemen/tagihan/{id_tagihan}",
      *     operationId="getDetailTagihanIuran",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Detail tagihan iuran + statistik pembayaran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_tagihan",
      *         in="path",
@@ -319,9 +319,9 @@ class TagihanIuranController extends Controller
      * @OA\Put(
      *     path="/api/manajemen/tagihan/{id_tagihan}",
      *     operationId="updateTagihanIuran",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Mengubah tagihan iuran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_tagihan",
      *         in="path",
@@ -416,9 +416,9 @@ class TagihanIuranController extends Controller
      * @OA\Patch(
      *     path="/api/manajemen/tagihan/{id_tagihan}/nonaktifkan",
      *     operationId="nonaktifkanTagihanIuran",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Menonaktifkan tagihan iuran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_tagihan",
      *         in="path",
@@ -479,9 +479,9 @@ class TagihanIuranController extends Controller
      * @OA\Get(
      *     path="/api/manajemen/tagihan/{id_tagihan}/pembayaran",
      *     operationId="getStatusPembayaranWargaTagihan",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Status pembayaran warga dari sebuah tagihan",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_tagihan",
      *         in="path",

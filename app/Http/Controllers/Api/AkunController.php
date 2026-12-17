@@ -15,7 +15,7 @@ class AkunController extends Controller
      *
      * @OA\Get(
      *     path="/api/admin/akun",
-     *     tags={"Admin - Manajemen Akun"},
+     *     tags={"Auth & Akun"},
      *     summary="Menampilkan daftar akun",
      *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="search", in="query", required=false,
@@ -81,7 +81,7 @@ class AkunController extends Controller
      *
      * @OA\Get(
      *     path="/api/admin/akun/{id_akun}",
-     *     tags={"Admin - Manajemen Akun"},
+     *     tags={"Auth & Akun"},
      *     summary="Menampilkan detail akun",
      *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id_akun", in="path", required=true,
@@ -109,7 +109,7 @@ class AkunController extends Controller
      *
      * @OA\Patch(
      *     path="/api/admin/akun/{id_akun}/role",
-     *     tags={"Admin - Manajemen Akun"},
+     *     tags={"Auth & Akun"},
      *     summary="Mengubah role akun",
      *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id_akun", in="path", required=true,
@@ -185,7 +185,7 @@ class AkunController extends Controller
      *
      * @OA\Patch(
      *     path="/api/admin/akun/{id_akun}/status",
-     *     tags={"Admin - Manajemen Akun"},
+     *     tags={"Auth & Akun"},
      *     summary="Mengubah status akun",
      *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id_akun", in="path", required=true,

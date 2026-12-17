@@ -13,7 +13,7 @@ use OpenApi\Annotations as OA;
 
 class PesanController extends Controller
 {
-    /** @OA\Get(path="/api/manajemen/pesan", tags={"Manajemen Pesan"}, summary="Daftar pesan", security={{"sanctum":{}}}, @OA\Response(response=200, description="Berhasil")) */
+    /** @OA\Get(path="/api/manajemen/pesan", tags={"Manajemen - Pesan"}, summary="Daftar pesan", security={{"bearerAuth":{}}}, @OA\Response(response=200, description="Berhasil")) */
     public function index(Request $request): JsonResponse
     {
         $validated = $request->validate(['status' => ['nullable', Rule::in(['Draft', 'Dipublikasi'])], 'search' => ['nullable', 'string', 'max:150'], 'per_page' => ['nullable', 'integer', 'min:1', 'max:50']]);
@@ -24,7 +24,7 @@ class PesanController extends Controller
         return response()->json(['success' => true, 'message' => 'Daftar pesan berhasil diambil.', 'data' => $data]);
     }
 
-    /** @OA\Get(path="/api/manajemen/pesan/{id}", tags={"Manajemen Pesan"}, summary="Detail pesan", security={{"sanctum":{}}}, @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")), @OA\Response(response=200, description="Berhasil")) */
+    /** @OA\Get(path="/api/manajemen/pesan/{id}", tags={"Manajemen - Pesan"}, summary="Detail pesan", security={{"bearerAuth":{}}}, @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")), @OA\Response(response=200, description="Berhasil")) */
     public function show(int $id): JsonResponse
     {
         $pesan = Pengumuman::with(['akun:id_akun,username', 'periode', 'rt', 'rw'])->find($id);
@@ -32,7 +32,7 @@ class PesanController extends Controller
         return response()->json(['success' => true, 'message' => 'Detail pesan berhasil diambil.', 'data' => $pesan]);
     }
 
-    /** @OA\Post(path="/api/manajemen/pesan", tags={"Manajemen Pesan"}, summary="Membuat pesan", security={{"sanctum":{}}}, @OA\Response(response=201, description="Berhasil")) */
+    /** @OA\Post(path="/api/manajemen/pesan", tags={"Manajemen - Pesan"}, summary="Membuat pesan", security={{"bearerAuth":{}}}, @OA\Response(response=201, description="Berhasil")) */
     public function store(Request $request): JsonResponse
     {
         $data = $this->validated($request);
@@ -45,7 +45,7 @@ class PesanController extends Controller
         return response()->json(['success' => true, 'message' => $pesan->status === 'Draft' ? 'Pesan berhasil disimpan sebagai draft.' : 'Pesan berhasil dikirim.', 'data' => $pesan->fresh()], 201);
     }
 
-    /** @OA\Put(path="/api/manajemen/pesan/{id}", tags={"Manajemen Pesan"}, summary="Mengedit draft", security={{"sanctum":{}}}, @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")), @OA\Response(response=200, description="Berhasil")) */
+    /** @OA\Put(path="/api/manajemen/pesan/{id}", tags={"Manajemen - Pesan"}, summary="Mengedit draft", security={{"bearerAuth":{}}}, @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")), @OA\Response(response=200, description="Berhasil")) */
     public function update(Request $request, int $id): JsonResponse
     {
         $pesan = Pengumuman::find($id);
@@ -55,7 +55,7 @@ class PesanController extends Controller
         return response()->json(['success' => true, 'message' => 'Draft berhasil diperbarui.', 'data' => $pesan->fresh()]);
     }
 
-    /** @OA\Delete(path="/api/manajemen/pesan/{id}", tags={"Manajemen Pesan"}, summary="Menghapus draft", security={{"sanctum":{}}}, @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")), @OA\Response(response=200, description="Berhasil")) */
+    /** @OA\Delete(path="/api/manajemen/pesan/{id}", tags={"Manajemen - Pesan"}, summary="Menghapus draft", security={{"bearerAuth":{}}}, @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")), @OA\Response(response=200, description="Berhasil")) */
     public function destroy(int $id): JsonResponse
     {
         $pesan = Pengumuman::find($id);
@@ -65,7 +65,7 @@ class PesanController extends Controller
         return response()->json(['success' => true, 'message' => 'Draft berhasil dihapus.']);
     }
 
-    /** @OA\Patch(path="/api/manajemen/pesan/{id}/kirim", tags={"Manajemen Pesan"}, summary="Mengirim pesan", security={{"sanctum":{}}}, @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")), @OA\Response(response=200, description="Berhasil")) */
+    /** @OA\Patch(path="/api/manajemen/pesan/{id}/kirim", tags={"Manajemen - Pesan"}, summary="Mengirim pesan", security={{"bearerAuth":{}}}, @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")), @OA\Response(response=200, description="Berhasil")) */
     public function kirim(int $id): JsonResponse
     {
         $pesan = Pengumuman::find($id);

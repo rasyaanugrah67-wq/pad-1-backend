@@ -40,9 +40,9 @@ class IuranController extends Controller
      * @OA\Get(
      *     path="/api/warga/iuran",
      *     operationId="getDaftarIuranWarga",
-     *     tags={"Warga - Iuran"},
+     *     tags={"Warga - Iuran & Transparansi"},
      *     summary="Melihat daftar iuran warga pada periode aktif",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="status",
      *         in="query",
@@ -157,9 +157,9 @@ class IuranController extends Controller
      * @OA\Get(
      *     path="/api/warga/iuran/{id_iuran}",
      *     operationId="getDetailIuranWarga",
-     *     tags={"Warga - Iuran"},
+     *     tags={"Warga - Iuran & Transparansi"},
      *     summary="Melihat detail iuran warga",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_iuran",
      *         in="path",
@@ -226,9 +226,9 @@ class IuranController extends Controller
      * @OA\Post(
      *     path="/api/warga/iuran/{id_iuran}/pembayaran",
      *     operationId="ajukanPembayaranIuranWarga",
-     *     tags={"Warga - Iuran"},
+     *     tags={"Warga - Iuran & Transparansi"},
      *     summary="Mengajukan pembayaran iuran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_iuran",
      *         in="path",
@@ -471,10 +471,10 @@ class IuranController extends Controller
      * @OA\Get(
      *     path="/api/pembayaran/{id_pembayaran}/bukti",
      *     operationId="getBuktiPembayaranIuran",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Mengakses bukti pembayaran iuran",
      *     description="Admin dan Panitia dapat mengakses seluruh bukti pembayaran. Warga hanya dapat mengakses bukti pembayaran miliknya sendiri.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_pembayaran",
      *         in="path",
@@ -619,8 +619,9 @@ class IuranController extends Controller
      *
      * @OA\Get(
      *     path="/api/warga/iuran/transparansi",
+     *     security={},
      *     operationId="getTransparansiIuran",
-     *     tags={"Warga - Iuran"},
+     *     tags={"Warga - Iuran & Transparansi"},
      *     summary="Melihat transparansi pembayaran iuran warga (Publik)",
      *     description="Dapat diakses secara publik oleh Guest tanpa autentikasi, serta oleh Warga, Panitia, dan Admin.",
      *     @OA\Parameter(
@@ -777,9 +778,9 @@ class IuranController extends Controller
      * @OA\Get(
      *     path="/api/manajemen/iuran",
      *     operationId="getDaftarIuranManajemen",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Melihat daftar iuran seluruh warga",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="status",
      *         in="query",
@@ -989,9 +990,9 @@ public function daftarIuranManajemen(Request $request): JsonResponse
      * @OA\Patch(
      *     path="/api/manajemen/pembayaran/{id_pembayaran}/verifikasi",
      *     operationId="verifikasiPembayaranIuran",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Menerima atau menolak pembayaran iuran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_pembayaran",
      *         in="path",
@@ -1032,10 +1033,10 @@ public function daftarIuranManajemen(Request $request): JsonResponse
      * @OA\Get(
      *     path="/api/warga/iuran/aktif",
      *     operationId="getIuranAktifWarga",
-     *     tags={"Warga - Iuran"},
+     *     tags={"Warga - Iuran & Transparansi"},
      *     summary="Daftar iuran aktif untuk dropdown konfirmasi pembayaran",
      *     description="Mengembalikan iuran yang is_aktif=true dan status=Belum Bayar milik warga yang login, diurutkan berdasarkan jatuh_tempo.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Daftar iuran aktif berhasil diambil",
@@ -1300,10 +1301,10 @@ public function daftarIuranManajemen(Request $request): JsonResponse
      * @OA\Get(
      *     path="/api/warga/iuran/histori",
      *     operationId="getHistoriIuranWarga",
-     *     tags={"Warga - Iuran"},
+     *     tags={"Warga - Iuran & Transparansi"},
      *     summary="Histori gabungan iuran dan pembayaran warga lintas periode",
      *     description="Menampilkan seluruh tagihan iuran milik warga dari semua periode (aktif maupun selesai), termasuk tagihan nonaktif, pembayaran diterima, dan pembayaran ditolak.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_periode",
      *         in="query",
@@ -1425,10 +1426,10 @@ public function daftarIuranManajemen(Request $request): JsonResponse
      * @OA\Get(
      *     path="/api/manajemen/iuran/histori",
      *     operationId="getHistoriIuranManajemen",
-     *     tags={"Manajemen - Iuran"},
+     *     tags={"Manajemen - Iuran & Tagihan"},
      *     summary="Histori gabungan iuran dan pembayaran seluruh warga lintas periode",
      *     description="Menampilkan seluruh tagihan iuran dan riwayat pembayaran seluruh warga dari semua periode (aktif maupun selesai), termasuk tagihan nonaktif, pembayaran diterima, dan pembayaran ditolak.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_periode",
      *         in="query",

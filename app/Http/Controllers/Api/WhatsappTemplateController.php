@@ -23,10 +23,10 @@ class WhatsappTemplateController extends Controller
      * @OA\Get(
      *     path="/api/admin/whatsapp-templates",
      *     operationId="getDaftarWhatsappTemplates",
-     *     tags={"Manajemen - WhatsApp"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Melihat seluruh template notifikasi WhatsApp",
      *     description="Mengambil 5 template notifikasi WhatsApp resmi PAD (account_created, iuran_reminder, payment_confirmed, lomba_reminder, match_invitation) beserta daftar placeholder yang diperbolehkan, contoh data, dan preview hasil render. Hanya dapat diakses oleh Admin.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Response(
      *         response=200,
      *         description="Daftar template WhatsApp berhasil diambil",
@@ -72,10 +72,10 @@ class WhatsappTemplateController extends Controller
      * @OA\Get(
      *     path="/api/admin/whatsapp-templates/{key}",
      *     operationId="getDetailWhatsappTemplate",
-     *     tags={"Manajemen - WhatsApp"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Melihat detail template notifikasi WhatsApp",
      *     description="Mengambil detail satu template berdasarkan key beserta daftar placeholder yang diperbolehkan: account_created ({nama}, {username}, {password_awal}); iuran_reminder ({nama}, {nama_iuran}, {nominal}, {tanggal}, {keterangan}); payment_confirmed ({nama}, {nama_iuran}, {nominal}, {tanggal}, {waktu}); lomba_reminder ({nama}, {nama_lomba}, {tanggal}, {waktu}, {lokasi}, {keterangan}); match_invitation ({nama}, {nama_lomba}, {babak}, {pertandingan}, {tanggal}, {waktu}, {lokasi}, {wilayah}, {pembuka}). Hanya dapat diakses oleh Admin.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="key",
      *         in="path",
@@ -138,10 +138,10 @@ class WhatsappTemplateController extends Controller
      * @OA\Put(
      *     path="/api/admin/whatsapp-templates/{key}",
      *     operationId="updateWhatsappTemplate",
-     *     tags={"Manajemen - WhatsApp"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengedit template notifikasi WhatsApp",
      *     description="Memperbarui judul, isi pesan, dan opsional status aktif template WhatsApp. Placeholder divalidasi ketat sesuai key template: account_created ({nama}, {username}, {password_awal}); iuran_reminder ({nama}, {nama_iuran}, {nominal}, {tanggal}, {keterangan}); payment_confirmed ({nama}, {nama_iuran}, {nominal}, {tanggal}, {waktu}); lomba_reminder ({nama}, {nama_lomba}, {tanggal}, {waktu}, {lokasi}, {keterangan}); match_invitation ({nama}, {nama_lomba}, {babak}, {pertandingan}, {tanggal}, {waktu}, {lokasi}, {wilayah}, {pembuka}). Placeholder di luar daftar akan ditolak dengan 422.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="key",
      *         in="path",
@@ -212,10 +212,10 @@ class WhatsappTemplateController extends Controller
      * @OA\Patch(
      *     path="/api/admin/whatsapp-templates/{key}/status",
      *     operationId="updateStatusWhatsappTemplate",
-     *     tags={"Manajemen - WhatsApp"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengaktifkan atau menonaktifkan template WhatsApp",
      *     description="Mengubah status aktif template. Ketika is_active bernilai false, pengiriman otomatis WhatsApp untuk trigger terkait akan dihentikan sementara tanpa mengganggu transaksi utama.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="key",
      *         in="path",
@@ -284,10 +284,10 @@ class WhatsappTemplateController extends Controller
      * @OA\Post(
      *     path="/api/admin/whatsapp-templates/{key}/preview",
      *     operationId="previewWhatsappTemplate",
-     *     tags={"Manajemen - WhatsApp"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Melihat preview template WhatsApp dengan contoh data",
      *     description="Merender pratinjau pesan menggunakan contoh data realistis tanpa mengirim WhatsApp sungguhan. Admin dapat mengirim draft title/body opsional untuk melihat hasil render sebelum disimpan. Placeholder yang tidak diizinkan untuk key terkait akan ditolak dengan 422.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="key",
      *         in="path",

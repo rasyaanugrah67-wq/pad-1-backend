@@ -18,10 +18,10 @@ class DashboardController extends Controller
      * @OA\Get(
      *     path="/api/dashboard",
      *     operationId="getDashboardAdminPanitia",
-     *     tags={"Dashboard"},
+     *     tags={"Manajemen - Dashboard & Pertandingan"},
      *     summary="Mengambil ringkasan dashboard Admin dan Panitia",
      *     description="Mengembalikan ringkasan periode aktif, pertandingan yang sedang berlangsung, dan agenda pada tanggal yang dipilih.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="tanggal",
      *         in="query",
@@ -260,9 +260,9 @@ class DashboardController extends Controller
      * @OA\Get(
      *     path="/api/admin/dashboard",
      *    operationId="getDashboardAdminCompatibility",
-     *     tags={"Dashboard"},
+     *     tags={"Manajemen - Dashboard & Pertandingan"},
      *    summary="Dashboard Admin",
-      *   security={{"sanctum":{}}},
+      *   security={{"bearerAuth":{}}},
        *  @OA\Response(
      *         response=200,
       *   description="Data dashboard bersama berhasil diambil"  ),
@@ -281,9 +281,9 @@ class DashboardController extends Controller
      * @OA\Get(
      *     path="/api/panitia/dashboard",
       *   operationId="getDashboardPanitiaCompatibility",
-      *   tags={"Dashboard"},
+      *   tags={"Manajemen - Dashboard & Pertandingan"},
       *   summary="Dashboard Panitia",
-      *   security={{"sanctum":{}}},
+      *   security={{"bearerAuth":{}}},
       *   @OA\Response(
      *         response=200,
       *   description="Data dashboard bersama berhasil diambil"
@@ -303,9 +303,9 @@ class DashboardController extends Controller
      * @OA\Get(
      *     path="/api/warga/dashboard",
      *    operationId="getDashboardWarga",
-     *    tags={"Dashboard Warga"},
+     *    tags={"Manajemen - Dashboard & Pertandingan"},
      *    summary="Mengakses dashboard Warga",
-     *    security={{"sanctum":{}}},
+     *    security={{"bearerAuth":{}}},
      *    @OA\Response(
      *         response=200,
      *    description="Dashboard Warga berhasil diakses"

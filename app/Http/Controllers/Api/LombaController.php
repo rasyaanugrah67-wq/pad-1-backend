@@ -15,8 +15,9 @@ class LombaController extends Controller
     /**
      * @OA\Get(
      *     path="/api/lomba",
+     *     security={},
      *     operationId="getDaftarLombaUmum",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Menampilkan daftar lomba publik",
      *     description="Mengambil daftar lomba pada periode aktif. Mendukung pencarian nama lomba, filter status, dan filter tanggal. Informasi kapasitas peserta dan batas anggota tim turut ditampilkan.",
      *     @OA\Parameter(
@@ -201,8 +202,9 @@ class LombaController extends Controller
     /**
      * @OA\Get(
      *     path="/api/lomba/{id}",
+     *     security={},
      *     operationId="getDetailLombaUmum",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Menampilkan detail lomba publik",
      *     description="Mengambil informasi lengkap lomba, termasuk kategori, jadwal, persyaratan, alur, peraturan, kapasitas peserta, dan batas anggota tim.",
      *     @OA\Parameter(

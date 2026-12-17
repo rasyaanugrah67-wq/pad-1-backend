@@ -24,9 +24,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Get(
      *     path="/api/admin/pendaftaran",
      *     operationId="adminDaftarPendaftaran",
-     *     tags={"Admin - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Melihat seluruh pendaftaran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="status", in="query", required=false, @OA\Schema(type="string", enum={"Menunggu","Diterima","Ditolak"})),
      *     @OA\Parameter(name="id_lomba", in="query", required=false, @OA\Schema(type="integer")),
      *     @OA\Parameter(name="search", in="query", required=false, @OA\Schema(type="string")),
@@ -38,9 +38,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Get(
      *     path="/api/panitia/pendaftaran",
      *     operationId="panitiaDaftarPendaftaran",
-     *     tags={"Panitia - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Melihat seluruh pendaftaran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="status", in="query", required=false, @OA\Schema(type="string", enum={"Menunggu","Diterima","Ditolak"})),
      *     @OA\Parameter(name="id_lomba", in="query", required=false, @OA\Schema(type="integer")),
      *     @OA\Parameter(name="search", in="query", required=false, @OA\Schema(type="string")),
@@ -164,9 +164,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Get(
      *     path="/api/admin/pendaftaran/{id}",
      *     operationId="adminDetailPendaftaran",
-     *     tags={"Admin - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Melihat detail pendaftaran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Detail pendaftaran berhasil diambil"),
      *     @OA\Response(response=404, description="Pendaftaran tidak ditemukan")
@@ -175,9 +175,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Get(
      *     path="/api/panitia/pendaftaran/{id}",
      *     operationId="panitiaDetailPendaftaran",
-     *     tags={"Panitia - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Melihat detail pendaftaran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Detail pendaftaran berhasil diambil"),
      *     @OA\Response(response=404, description="Pendaftaran tidak ditemukan")
@@ -217,9 +217,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Patch(
      *     path="/api/admin/pendaftaran/{id}/status",
      *     operationId="adminUbahStatusPendaftaran",
-     *     tags={"Admin - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Mengubah status pendaftaran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\RequestBody(required=true, @OA\JsonContent(
      *         required={"status"},
@@ -234,9 +234,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Patch(
      *     path="/api/panitia/pendaftaran/{id}/status",
      *     operationId="panitiaUbahStatusPendaftaran",
-     *     tags={"Panitia - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Mengubah status pendaftaran",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\RequestBody(required=true, @OA\JsonContent(
      *         required={"status"},
@@ -344,9 +344,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Get(
      *     path="/api/admin/lomba/{id}/pendaftaran",
      *     operationId="adminPendaftarPerLomba",
-     *     tags={"Admin - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Melihat daftar pendaftar pada lomba tertentu",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Parameter(name="status", in="query", required=false, @OA\Schema(type="string", enum={"Menunggu","Diterima","Ditolak"})),
      *     @OA\Response(response=200, description="Daftar pendaftar berhasil diambil"),
@@ -356,9 +356,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Get(
      *     path="/api/panitia/lomba/{id}/pendaftaran",
      *     operationId="panitiaPendaftarPerLomba",
-     *     tags={"Panitia - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Melihat daftar pendaftar pada lomba tertentu",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Parameter(name="status", in="query", required=false, @OA\Schema(type="string", enum={"Menunggu","Diterima","Ditolak"})),
      *     @OA\Response(response=200, description="Daftar pendaftar berhasil diambil"),
@@ -437,9 +437,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Get(
      *     path="/api/admin/lomba/{id}/kuota",
      *     operationId="adminKuotaLomba",
-     *     tags={"Admin - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Melihat penggunaan kuota lomba",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Informasi kuota berhasil diambil"),
      *     @OA\Response(response=404, description="Lomba tidak ditemukan")
@@ -448,9 +448,9 @@ class PendaftaranManagementController extends Controller
      * @OA\Get(
      *     path="/api/panitia/lomba/{id}/kuota",
      *     operationId="panitiaKuotaLomba",
-     *     tags={"Panitia - Pendaftaran"},
+     *     tags={"Manajemen - Lomba & Pendaftaran"},
      *     summary="Melihat penggunaan kuota lomba",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Informasi kuota berhasil diambil"),
      *     @OA\Response(response=404, description="Lomba tidak ditemukan")

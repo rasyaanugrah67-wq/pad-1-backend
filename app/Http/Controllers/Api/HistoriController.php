@@ -18,10 +18,10 @@ class HistoriController extends Controller
      * @OA\Get(
      *     path="/api/histori",
      *     operationId="getDaftarHistoriPeriode",
-     *     tags={"Histori"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Mengambil daftar histori per periode HUT RI",
      *     description="Dapat diakses oleh Admin, Panitia, dan Warga.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="tahun",
      *         in="query",
@@ -81,10 +81,10 @@ class HistoriController extends Controller
      * @OA\Get(
      *     path="/api/histori/{id_periode}",
      *     operationId="getDetailHistoriPeriode",
-     *     tags={"Histori"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Mengambil detail histori periode beserta daftar lomba dan pemenang",
      *     description="Dapat diakses oleh Admin, Panitia, dan Warga.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_periode",
      *         in="path",
@@ -143,10 +143,10 @@ class HistoriController extends Controller
      * @OA\Put(
      *     path="/api/histori/{id_periode}",
      *     operationId="updateHistoriPeriode",
-     *     tags={"Histori"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Memperbarui data histori kegiatan periode",
      *     description="Hanya dapat diakses oleh Admin dan Panitia.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_periode",
      *         in="path",
@@ -246,10 +246,10 @@ class HistoriController extends Controller
      * @OA\Post(
      *     path="/api/histori/{id_periode}/lomba/{id_lomba}/pemenang",
      *     operationId="storePemenangLomba",
-     *     tags={"Histori - Pemenang"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Menambahkan pemenang pada suatu lomba",
      *     description="Hanya dapat diakses oleh Admin dan Panitia. Pemenang individu memerlukan id_pendaftaran (status Diterima); pemenang beregu memerlukan id_tim.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_periode",
      *         in="path",
@@ -318,10 +318,10 @@ class HistoriController extends Controller
      * @OA\Put(
      *     path="/api/pemenang/{id_pemenang}",
      *     operationId="updatePemenangLomba",
-     *     tags={"Histori - Pemenang"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Memperbarui data pemenang lomba",
      *     description="Hanya dapat diakses oleh Admin dan Panitia. Mendukung pembaruan parsial (misal hanya peringkat atau keterangan).",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_pemenang",
      *         in="path",
@@ -385,10 +385,10 @@ class HistoriController extends Controller
      * @OA\Delete(
      *     path="/api/pemenang/{id_pemenang}",
      *     operationId="destroyPemenangLomba",
-     *     tags={"Histori - Pemenang"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Menghapus data pemenang lomba",
      *     description="Hanya dapat diakses oleh Admin dan Panitia.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_pemenang",
      *         in="path",

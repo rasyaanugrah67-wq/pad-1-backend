@@ -21,8 +21,9 @@ class LogoHutRiController extends Controller
      *
      * @OA\Get(
      *     path="/api/logo-hut-ri/aktif",
+     *     security={},
      *     operationId="getLogoHutRiAktif",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Melihat logo HUT RI yang sedang aktif (Publik)",
      *     description="Mengambil satu logo HUT RI yang berstatus Aktif untuk ditampilkan pada navbar website. Dapat diakses publik tanpa login.",
      *     @OA\Response(
@@ -66,10 +67,10 @@ class LogoHutRiController extends Controller
      * @OA\Get(
      *     path="/api/admin/logo-hut-ri",
      *     operationId="getDaftarLogoHutRi",
-     *     tags={"Admin - Logo HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menampilkan daftar logo HUT RI",
      *     description="Mengambil seluruh data logo HUT RI per tahun, diurutkan dari tahun terbaru. Hanya dapat diakses oleh Admin.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="search",
      *         in="query",
@@ -136,10 +137,10 @@ class LogoHutRiController extends Controller
      * @OA\Post(
      *     path="/api/admin/logo-hut-ri",
      *     operationId="storeLogoHutRi",
-     *     tags={"Admin - Logo HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menambahkan logo HUT RI baru",
      *     description="Admin menambahkan logo HUT RI untuk tahun tertentu dengan mengunggah file gambar ke Cloudinary folder pad/logo-hut-ri. Jika status diset Aktif, logo aktif sebelumnya otomatis menjadi Nonaktif tanpa dihapus.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\MediaType(
@@ -215,9 +216,9 @@ class LogoHutRiController extends Controller
      * @OA\Get(
      *     path="/api/admin/logo-hut-ri/{id}",
      *     operationId="showLogoHutRi",
-     *     tags={"Admin - Logo HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menampilkan detail logo HUT RI",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Detail logo HUT RI berhasil diambil"),
      *     @OA\Response(response=401, description="Belum login"),
@@ -249,10 +250,10 @@ class LogoHutRiController extends Controller
      * @OA\Put(
      *     path="/api/admin/logo-hut-ri/{id}",
      *     operationId="updateLogoHutRi",
-     *     tags={"Admin - Logo HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengubah data atau gambar logo HUT RI (PUT)",
      *     description="Admin dapat mengubah tahun, nama_logo, status, maupun gambar logo. Jika mengunggah file multipart/form-data dari browser/Swagger, disarankan menggunakan POST /api/admin/logo-hut-ri/{id} atau method spoofing _method=PUT.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
      *     @OA\RequestBody(
      *         required=false,
@@ -277,10 +278,10 @@ class LogoHutRiController extends Controller
      * @OA\Post(
      *     path="/api/admin/logo-hut-ri/{id}",
      *     operationId="updateLogoHutRiPost",
-     *     tags={"Admin - Logo HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengubah data dan upload gambar logo HUT RI (POST multipart/form-data)",
      *     description="Alternatif POST multipart/form-data untuk memperbarui data dan mengunggah file gambar logo agar kompatibel dengan parsing file PHP.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
      *     @OA\RequestBody(
      *         required=false,
@@ -379,9 +380,9 @@ class LogoHutRiController extends Controller
      * @OA\Delete(
      *     path="/api/admin/logo-hut-ri/{id}",
      *     operationId="destroyLogoHutRi",
-     *     tags={"Admin - Logo HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menghapus logo HUT RI",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
      *     @OA\Response(response=200, description="Logo HUT RI berhasil dihapus"),
      *     @OA\Response(response=401, description="Belum login"),
@@ -419,10 +420,10 @@ class LogoHutRiController extends Controller
      * @OA\Patch(
      *     path="/api/admin/logo-hut-ri/{id}/aktif",
      *     operationId="activateLogoHutRi",
-     *     tags={"Admin - Logo HUT RI"},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Mengaktifkan logo HUT RI",
      *     description="Mengubah status logo terpilih menjadi Aktif dan otomatis menonaktifkan logo aktif sebelumnya tanpa menghapus data logo tahun sebelumnya.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=2)),
      *     @OA\Response(response=200, description="Logo HUT RI berhasil diaktifkan"),
      *     @OA\Response(response=401, description="Belum login"),

@@ -25,7 +25,8 @@ class WargaController extends Controller
     /**
      * @OA\Get(
      *     path="/api/admin/warga",
-     *     tags={"Admin - Data Warga"},
+     *     security={{"bearerAuth":{}}},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menampilkan daftar warga",
      *     @OA\Parameter(name="search", in="query", required=false, @OA\Schema(type="string")),
      *     @OA\Parameter(name="id_rt", in="query", required=false, @OA\Schema(type="integer")),
@@ -69,7 +70,8 @@ class WargaController extends Controller
     /**
      * @OA\Post(
      *     path="/api/admin/warga",
-     *     tags={"Admin - Data Warga"},
+     *     security={{"bearerAuth":{}}},
+     *     tags={"Admin - Master Data & Pengaturan"},
      *     summary="Menambahkan warga sekaligus membuat akun login",
          *     description="Admin menambahkan data warga. Sistem otomatis membuat akun dengan username unik dan password awal yang sama.",
          *     @OA\RequestBody(
@@ -201,7 +203,8 @@ class WargaController extends Controller
     /**
      * @OA\Get(
      *     path="/api/admin/warga/{warga}",
-         *     tags={"Admin - Data Warga"},
+     *     security={{"bearerAuth":{}}},
+         *     tags={"Admin - Master Data & Pengaturan"},
          *     summary="Menampilkan detail warga",
          *     @OA\Parameter(name="warga", in="path", required=true, @OA\Schema(type="integer")),
          *     @OA\Response(response=200, description="Detail warga berhasil ditampilkan"),
@@ -222,7 +225,8 @@ class WargaController extends Controller
     /**
      * @OA\Put(
      *     path="/api/admin/warga/{warga}",
-         *     tags={"Admin - Data Warga"},
+         *     security={{"bearerAuth":{}}},
+         *     tags={"Admin - Master Data & Pengaturan"},
          *     summary="Mengubah data warga",
          *     @OA\Parameter(name="warga", in="path", required=true, @OA\Schema(type="integer")),
          *     @OA\RequestBody(
@@ -276,7 +280,8 @@ class WargaController extends Controller
     /**
      * @OA\Delete(
      *     path="/api/admin/warga/{warga}",
-         *     tags={"Admin - Data Warga"},
+         *     security={{"bearerAuth":{}}},
+         *     tags={"Admin - Master Data & Pengaturan"},
          *     summary="Menonaktifkan warga",
          *     @OA\Parameter(name="warga", in="path", required=true, @OA\Schema(type="integer")),
          *     @OA\Response(response=200, description="Warga berhasil dinonaktifkan"),

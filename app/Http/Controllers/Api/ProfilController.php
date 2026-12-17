@@ -15,10 +15,10 @@ class ProfilController extends Controller
      * @OA\Put(
      *     path="/api/akun/profil",
      *     operationId="updateProfilAkun",
-         *     tags={"Akun - Profil"},
+         *     tags={"Auth & Akun"},
          *     summary="Memperbarui profil akun",
          *     description="Admin, Panitia, dan Warga dapat memperbarui data profil masing-masing. NIK, RT, dan RW tidak dapat diubah melalui endpoint ini.",
-         *     security={{"sanctum":{}}},
+         *     security={{"bearerAuth":{}}},
          *     @OA\RequestBody(
          *         required=true,
          *         @OA\JsonContent(
@@ -117,10 +117,10 @@ class ProfilController extends Controller
      * @OA\Put(
      *     path="/api/akun/username",
          *     operationId="updateUsernameAkun",
-         *     tags={"Akun - Pengaturan"},
+         *     tags={"Auth & Akun"},
          *     summary="Mengubah username akun",
          *     description="Admin, Panitia, dan Warga dapat mengubah username akun masing-masing.",
-         *     security={{"sanctum":{}}},
+         *     security={{"bearerAuth":{}}},
          *     @OA\RequestBody(
          *         required=true,
          *         @OA\JsonContent(
@@ -183,10 +183,10 @@ class ProfilController extends Controller
      * @OA\Put(
      *     path="/api/akun/ubah-password",
          *     operationId="updatePasswordAkun",
-         *     tags={"Akun - Pengaturan"},
+         *     tags={"Auth & Akun"},
          *     summary="Mengubah password akun",
          *     description="Admin, Panitia, dan Warga dapat mengubah password akun masing-masing.",
-         *     security={{"sanctum":{}}},
+         *     security={{"bearerAuth":{}}},
          *     @OA\RequestBody(
          *         required=true,
          *         @OA\JsonContent(

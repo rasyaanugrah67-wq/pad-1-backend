@@ -19,8 +19,9 @@ class DokumentasiController extends Controller
     /**
      * @OA\Get(
      *     path="/api/dokumentasi",
+     *     security={{"bearerAuth":{}}},
      *     operationId="getDaftarAlbumDokumentasiUmum",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Mengambil daftar album dokumentasi publik",
      *     description="Daftar album dokumentasi yang dapat diakses tanpa login.",
      *     @OA\Parameter(
@@ -94,8 +95,9 @@ class DokumentasiController extends Controller
     /**
      * @OA\Get(
      *     path="/api/dokumentasi/{id_album}",
+     *     security={{"bearerAuth":{}}},
      *     operationId="getDetailAlbumDokumentasiUmum",
-     *     tags={"Role Umum"},
+     *     tags={"Publik & Beranda"},
      *     summary="Mengambil detail album dokumentasi publik",
      *     description="Detail album dan media dokumentasi yang dapat diakses tanpa login.",
      *     @OA\Parameter(
@@ -139,10 +141,10 @@ class DokumentasiController extends Controller
      * @OA\Post(
      *     path="/api/dokumentasi",
      *     operationId="storeAlbumDokumentasi",
-     *     tags={"Dokumentasi"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Membuat album dokumentasi baru",
      *     description="Hanya dapat diakses oleh Admin dan Panitia. Menggunakan multipart/form-data jika menyertakan cover.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\MediaType(
@@ -240,10 +242,10 @@ class DokumentasiController extends Controller
      * @OA\Put(
      *     path="/api/dokumentasi/{id_album}",
      *     operationId="updateAlbumDokumentasi",
-     *     tags={"Dokumentasi"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Memperbarui data album dokumentasi",
-     *     description="Hanya dapat diakses oleh Admin dan Panitia. Untuk update file cover, gunakan POST dengan _method=PUT (multipart/form-data) atau gunakan PUT raw JSON tanpa file cover.",
-     *     security={{"sanctum":{}}},
+     *     description="Hanya dapat diakses oleh Admin dan Panitia. Mendukung update metadata dan file cover melalui multipart/form-data.",
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_album",
      *         in="path",
@@ -253,11 +255,15 @@ class DokumentasiController extends Controller
      *     ),
      *     @OA\RequestBody(
      *         required=true,
-     *         @OA\JsonContent(
-     *             @OA\Property(property="nama_album", type="string", example="Album Pembukaan HUT RI Revisi"),
-     *             @OA\Property(property="tanggal_album", type="string", format="date", example="2026-08-17"),
-     *             @OA\Property(property="id_periode", type="integer", example=1),
-     *             @OA\Property(property="id_lomba", type="integer", example=1)
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(property="nama_album", type="string", example="Album Pembukaan HUT RI Revisi"),
+     *                 @OA\Property(property="tanggal_album", type="string", format="date", example="2026-08-17"),
+     *                 @OA\Property(property="id_periode", type="integer", example=1),
+     *                 @OA\Property(property="id_lomba", type="integer", example=1),
+     *                 @OA\Property(property="cover", type="string", format="binary", description="File cover album (JPEG, JPG, PNG, WebP)")
+     *             )
      *         )
      *     ),
      *     @OA\Response(
@@ -362,10 +368,10 @@ class DokumentasiController extends Controller
      * @OA\Delete(
      *     path="/api/dokumentasi/{id_album}",
      *     operationId="destroyAlbumDokumentasi",
-     *     tags={"Dokumentasi"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Menghapus album dokumentasi beserta seluruh medianya",
      *     description="Hanya dapat diakses oleh Admin dan Panitia.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_album",
      *         in="path",
@@ -429,10 +435,10 @@ class DokumentasiController extends Controller
      * @OA\Post(
      *     path="/api/dokumentasi/{id_album}/media",
      *     operationId="uploadMediaDokumentasi",
-     *     tags={"Dokumentasi"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Mengunggah foto atau video ke dalam album",
      *     description="Hanya dapat diakses oleh Admin dan Panitia. Menggunakan multipart/form-data.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_album",
      *         in="path",
@@ -549,10 +555,10 @@ class DokumentasiController extends Controller
      * @OA\Delete(
      *     path="/api/dokumentasi/{id_album}/media/{id_dokumentasi}",
      *     operationId="destroyMediaDokumentasi",
-     *     tags={"Dokumentasi"},
+     *     tags={"Histori & Dokumentasi"},
      *     summary="Menghapus foto atau video tertentu dari album",
      *     description="Hanya dapat diakses oleh Admin dan Panitia.",
-     *     security={{"sanctum":{}}},
+     *     security={{"bearerAuth":{}}},
      *     @OA\Parameter(
      *         name="id_album",
      *         in="path",
