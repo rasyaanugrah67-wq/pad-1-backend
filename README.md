@@ -1,66 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PAD Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend REST API untuk Sistem Pengelolaan Kegiatan dan Perlombaan 17 Agustus tingkat RT/RW.
 
-## About Laravel
+Project ini menggunakan Laravel 10, MySQL, Laravel Sanctum, L5-Swagger/OpenAPI 3.0, PHPUnit, Cloudinary, dan Fonnte WhatsApp API.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Autentikasi dan otorisasi role Admin, Panitia, dan Warga.
+- Manajemen RT, RW, warga, akun, periode, kepanitiaan, kategori, dan pengaturan kegiatan.
+- Lomba individu/beregu, kuota, deadline, tim, jadwal, pertandingan, dan pendaftaran.
+- Iuran, tagihan, pembayaran fleksibel, sumbangan sukarela, dan transparansi iuran.
+- Upload bukti pembayaran serta dokumentasi foto/video melalui Cloudinary.
+- Notifikasi in-app dan WhatsApp dengan pencatatan status pengiriman.
+- Dokumentasi REST API melalui Swagger UI.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Persiapan lokal
 
-## Learning Laravel
+Pastikan PHP 8.1+, Composer, Node.js/npm, dan MySQL tersedia.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```bash
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+php artisan serve
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Atur database dan layanan eksternal pada `.env` lokal. Jangan menyalin credential production ke repository, dokumentasi, issue, atau log.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+API lokal tersedia di `http://127.0.0.1:8000`.
 
-## Laravel Sponsors
+## Dokumentasi API
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Swagger UI lokal:
 
-### Premium Partners
+```text
+http://127.0.0.1:8000/api/documentation
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Generate ulang OpenAPI setelah mengubah anotasi:
 
-## Contributing
+```bash
+php artisan l5-swagger:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Spec tersimpan di `storage/api-docs/api-docs.json` dan `storage/api-docs/api-docs.yaml`.
 
-## Code of Conduct
+Endpoint yang membutuhkan autentikasi menggunakan:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```text
+Authorization: Bearer <token>
+```
 
-## Security Vulnerabilities
+Token diperoleh melalui `POST /api/auth/login`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Daftar route API:
 
-## License
+```bash
+php artisan route:list --path=api
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## WhatsApp
+
+Konfigurasi WhatsApp dibaca dari environment variable. Gunakan test mode dan nomor testing untuk pengujian lokal. Untuk UAT/production, nonaktifkan test mode hanya setelah token Fonnte dan nomor penerima diverifikasi.
+
+Jangan menulis token, password, connection string, private key, atau credential lain ke README, log, screenshot, maupun Git.
+
+## Pengujian
+
+```bash
+php artisan test
+```
+
+Test WhatsApp menggunakan `Http::fake()` agar tidak mengirim pesan sungguhan.
+
+## Struktur penting
+
+```text
+app/                 Controller, model, service, request, dan OpenAPI
+config/              Konfigurasi aplikasi dan layanan
+database/migrations/ Skema database
+database/seeders/    Data awal untuk lingkungan lokal
+routes/api.php       Route REST API
+storage/api-docs/    Spec OpenAPI hasil generate
+tests/               Test PHPUnit
+```
+
+## Keamanan repository
+
+- Gunakan `.env.example` sebagai template konfigurasi.
+- Jangan commit `.env`, backup environment, token, password, private key, atau data production.
+- Gunakan credential berbeda untuk lokal, UAT, dan production.
+- Jika credential pernah terpublikasi, segera rotasi credential pada layanan terkait.
+
+Perubahan harus menjaga kontrak API yang sudah digunakan frontend. Sebelum pull request, jalankan test, generate ulang OpenAPI, dan periksa perubahan route serta response.

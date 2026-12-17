@@ -12,6 +12,7 @@
 .env.aiven
 audit_pad.txt
 audit_pad_lanjutan.txt
+DFD_DIAGRAM.md
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml
