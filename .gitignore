@@ -10,6 +10,8 @@
 .env.local-backup
 .env.production
 .env.aiven
+audit_pad.txt
+audit_pad_lanjutan.txt
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml
